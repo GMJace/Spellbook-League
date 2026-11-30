@@ -5417,10 +5417,8 @@ body .dm-dashboard-public-profile .list-card {
 
 .dm-dashboard-page .dm-player-count-value {
   color: var(--comic-red);
-  font-family: var(--font-comic-display);
-  text-shadow:
-    1px 1px 0 var(--comic-ink),
-    1px 1px 0 var(--comic-paper);
+  font-family: var(--font-comic-body);
+  text-shadow: none;
 }
 
 @media (max-width: 860px) {
