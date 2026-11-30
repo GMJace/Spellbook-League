@@ -182,7 +182,7 @@ export default async function AdminUsersPage({
   const creditMessage = params.credit ? creditMessageMap[params.credit] : "";
 
   return (
-    <main className="page-shell">
+    <main className="page-shell admin-users-page">
       <section className="stack">
         {proDmMessage ? (
           <p style={{ color: "#ffffff", margin: 0 }}>{proDmMessage}</p>

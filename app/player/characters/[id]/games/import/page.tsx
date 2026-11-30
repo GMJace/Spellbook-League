@@ -140,9 +140,9 @@ export default async function ImportPlayerGameLogsheetPage({
           <input name="characterId" type="hidden" value={character.id} />
 
           <label>
-            Completed logsheet spreadsheet
+            Completed logsheet CSV
             <input
-              accept=".csv,text/csv,.xls,application/vnd.ms-excel,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+              accept=".csv,text/csv"
               name="logsheetFile"
               required
               type="file"

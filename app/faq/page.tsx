@@ -2,16 +2,16 @@ import { RainbowSpellbook } from "@/components/rainbow-spellbook";
 
 const faqEntries = [
   {
-    question: "What is SPELLBOOK League?",
+    question: "What is SPELLBOOK QUESTS?",
     answers: [
-      "SPELLBOOK League is an organized play community for Dungeons & Dragons Adventurers' League players and Dungeon Masters.",
-      "Players can create characters, join games, track progress through the SPELLBOOK app, earn achievements, and participate in a nine-month seasonal campaign structure.",
+      "SPELLBOOK QUESTS is an organized play community for Dungeons & Dragons players and Dungeon Masters.",
+      "Players can create characters, join games, track progress through the SPELLBOOK app, earn achievements, and participate in a seasonal campaign structure.",
     ],
   },
   {
-    question: "Is it free to join SPELLBOOK League?",
+    question: "Is it free to join SPELLBOOK QUESTS?",
     answers: [
-      "Yes. Creating an account, registering characters, and participating in the seasonal league is free.",
+      "Yes. Creating an account, registering characters, and participating in QUESTS is free.",
       "Some games and convention events may require badges and tickets, but many weekly one-shots and community games are free to play.",
     ],
   },
@@ -26,22 +26,22 @@ const faqEntries = [
     question: "Do I have to join at the beginning of the season?",
     answers: [
       "No. You can sign up for the season at any point.",
-      "The more games you play and log during the season, the further your character can progress, but players are welcome to join even after the season has already started.",
+      "The more games you play and log during the season, the further your character's legend can progress, but players are welcome to join even after the season has already started.",
     ],
   },
   {
     question: "How long is a SPELLBOOK season?",
     answers: [
-      "A SPELLBOOK season runs for approximately nine months, from September through May.",
+      "SPELLBOOK seasons run yearly, with each season ending and the next season starting in September.",
       "At the end of the season, awards, prizes, and community recognition are distributed during the final convention event of the season.",
     ],
   },
   {
-    question: "What is the SBAL Character Log?",
+    question: "What is the QUESTS Character Log?",
     answers: [
-      "The SBAL Character Log is the official record of your character's Adventurers' League adventures.",
+      "The QUESTS Character Log is the official record of your character's QUESTS adventures.",
       "It tracks games played, rewards earned, achievements unlocked, gold, magic items, downtime, story progress, and other important character details.",
-      "Adventures played anywhere in the Adventurers' League can be recorded, not only games hosted by SPELLBOOK.",
+      "QUESTS adventures can be recorded, including community games and official SPELLBOOK sessions.",
       "For convenience, a DM on the official SPELLBOOK roster can log a game for all participating players. When playing with a DM who is not on the SPELLBOOK roster, each player can add the game to their own Character Log.",
     ],
   },
@@ -49,7 +49,7 @@ const faqEntries = [
     question: "Why do I need to use the Character Log?",
     answers: [
       "There is no requirement to use the Character Log. It is completely optional.",
-      "However, it offers so many benefits that our goal is for it to become widely accepted as the standard throughout the Adventurers League community.",
+      "However, it offers so many benefits that our goal is for it to become widely accepted as the standard throughout the QUESTS community.",
       "The Character Log helps keep organized play fair, organized, and consistent. Transparency is our policy.",
       "Because players may join games run by many different DMs, the log provides a clear record of a character's progress and makes it easier for DMs to review relevant character details before a game.",
     ],
@@ -62,10 +62,10 @@ const faqEntries = [
     ],
   },
   {
-    question: "Are SPELLBOOK games Adventurers League legal?",
+    question: "What rules do SPELLBOOK QUESTS games use?",
     answers: [
-      "All SPELLBOOK League games are played with Adventurers League-legal modules and rules.",
-      "However, there may be games played within the SPELLBOOK server that are not compatible with AL. SPELLBOOK playtests or special events may use different rules, and these games will be clearly marked as such.",
+      "SPELLBOOK QUESTS uses its own approved character options and reward systems. Follow the QUESTS Player's Guide and any event-specific guidance.",
+      "Adventures from many settings and sources can become QUESTS. Check each game listing for its requirements. Playtests and special events may use different rules, which will be clearly marked.",
     ],
   },
   {
@@ -92,7 +92,7 @@ const faqEntries = [
   {
     question: "Are new players welcome?",
     answers: [
-      "Yes. SPELLBOOK League is designed to be welcoming to new players. Many of our games are beginner-friendly, and the Player Creation Guide can help you build your first league character.",
+      "Yes. SPELLBOOK QUESTS is designed to be welcoming to new players. Many of our games are beginner-friendly, and the QUESTS Player's Guide can help you build your first character.",
       "We also rely on our outstanding player community to maintain that welcoming reputation. Our veteran players are excellent at helping newer players who are looking for advice, guidance, or support.",
     ],
   },
@@ -125,10 +125,10 @@ const faqEntries = [
     question: "Can I cancel or transfer a ticket?",
     answers: [
       "Cancellation, refund, and transfer rules may vary by event. Check the event pack or ticket policy before purchasing.",
-      "Paid SPELLBOOK league game refund requests close 72 hours before the scheduled game start time.",
+      "Paid SPELLBOOK QUESTS game refund requests close 72 hours before the scheduled game start time.",
       "The Grimoire Gathering events have a 72-hour before the event refund policy.",
       "Within the final 72 hours before a paid game or event begins, tickets are non-refundable. Players may still use the SPELLBOOK Discord to sell or give away a ticket.",
-      "If you are removed from a game or event for violating league rules, you may not be eligible for a refund.",
+      "If you are removed from a game or event for violating QUESTS rules, you may not be eligible for a refund.",
     ],
   },
   {
@@ -150,13 +150,13 @@ const faqEntries = [
     answers: [
       "Achievements are special accomplishments earned through play.",
       "They may reward memorable moments, heroic actions, seasonal progress, character milestones, or unusual feats completed during games. Achievements help show your character's story and progress throughout the season.",
-      "Our achievements only pertain to SBAL games hosted in the SPELLBOOK server.",
+      "Our achievements only pertain to QUESTS games hosted in the SPELLBOOK server.",
     ],
   },
   {
     question: "Do achievements affect my character mechanically?",
     answers: [
-      "Some achievements are awarded purely for recognition, while others may contribute to seasonal progress, awards, or special league benefits.",
+      "Some achievements are awarded purely for recognition, while others may contribute to seasonal progress, awards, or special QUESTS benefits.",
       "Each season will explain how achievements are used. Any special rewards, benefits, or recognition connected to an achievement will be clearly stated in the achievement's description.",
     ],
   },
@@ -173,7 +173,7 @@ const faqEntries = [
     answers: [
       "No. Participation is flexible, and you can play as often as your schedule allows.",
       "We understand that life is busy, so we try to accommodate players by offering games across multiple time zones and at various times throughout the day.",
-      "The more SPELLBOOK Adventurers League games you play and log, the further you may progress during the season and the more opportunities you may have to unlock achievements or qualify for our seasonal awards.",
+      "The more SPELLBOOK QUESTS games you play and log, the further you may progress during the season and the more opportunities you may have to unlock achievements or qualify for our seasonal awards.",
     ],
   },
   {
@@ -182,7 +182,7 @@ const faqEntries = [
       "Yes, absolutely. Prospective DMs may apply to join the official SPELLBOOK DM roster.",
       "The application process includes a short questionnaire followed by a scheduled game attended by a SPELLBOOK administrator, who will participate as a player and evaluate the table experience.",
       "Once approved, DMs may create and run ticketed games on the SPELLBOOK server.",
-      "Rostered DMs are expected to read the SBAL DM Guide, follow league procedures, use the game-logging system, support table safety, and help maintain a welcoming, professional, and inclusive play environment.",
+      "Rostered DMs are expected to read the QUESTS DM Guide, follow QUESTS procedures, use the game-logging system, support table safety, and help maintain a welcoming, professional, and inclusive play environment.",
       "Approved DMs also gain access to our private DM channels, which include adventures, tools, tips, guides, and other resources designed to help them improve their skills and become better Dungeon Masters.",
     ],
   },
@@ -190,14 +190,14 @@ const faqEntries = [
     question: "Can DMs run paid games?",
     answers: [
       "Yes, but only approved members of the SPELLBOOK DM roster may run ticketed games.",
-      "SPELLBOOK DMs may choose to offer free community games or paid ticketed games, depending on the event, table type, and league guidelines.",
+      "SPELLBOOK DMs may choose to offer free community games or paid ticketed games, depending on the event, table type, and QUESTS guidelines.",
       "DMs running paid games are held to additional standards for reliability, preparation, communication, and professionalism.",
     ],
   },
   {
     question: "Do new DMs get training?",
     answers: [
-      "Yes. New and aspiring DMs may be offered tutorials and support for the SPELLBOOK app, Roll20, DnDBeyond, Discord, Beyond20, game setup, and league logging procedures.",
+      "Yes. New and aspiring DMs may be offered tutorials and support for the SPELLBOOK app, Roll20, DnDBeyond, Discord, Beyond20, game setup, and QUESTS logging procedures.",
     ],
   },
   {
@@ -208,10 +208,10 @@ const faqEntries = [
     ],
   },
   {
-    question: "Can a player or DM be removed from the league?",
+    question: "Can a player or DM be removed from QUESTS?",
     answers: [
       "Yes. SPELLBOOK reserves the right to remove players or DMs who are disruptive, abusive, unsafe, dishonest, unreliable, or otherwise harmful to the community.",
-      "This helps protect the league and maintain a positive play environment.",
+      "This helps protect the QUESTS community and maintain a positive play environment.",
     ],
   },
   {
@@ -252,11 +252,11 @@ const faqEntries = [
 
 const adminContacts = [
   {
-    title: "League / Grimoire Gathering Support",
+    title: "QUESTS / Grimoire Gathering Support",
     description:
       "For campaign, schedule and event questions or issues please reach out directly:",
-    href: "mailto:trevor@spellbookrpg.games",
-    label: "trevor@spellbookrpg.games",
+    href: "mailto:admin@spellbookrpg.games",
+    label: "admin@spellbookrpg.games",
   },
   {
     title: "SPELLBOOK Account or Store Support",
@@ -264,13 +264,6 @@ const adminContacts = [
       "For Store, App or SPELLBOOK account help, please reach out directly:",
     href: "mailto:jace@spellbookpublishing.com",
     label: "jace@spellbookpublishing.com",
-  },
-  {
-    title: "AL or LoG Rules Support",
-    description:
-      "For Adventurers' League or Legends of Greyhawk Support please reach out directly:",
-    href: "mailto:Admin@spellbookrpg.games",
-    label: "Admin@spellbookrpg.games",
   },
 ];
 
@@ -284,7 +277,7 @@ export default function FaqPage() {
             <h1 style={{ margin: "0.35rem 0 0" }}>FAQ / Contact</h1>
             <p className="muted" style={{ margin: "0.5rem 0 0" }}>
               Reach the right <RainbowSpellbook /> admin quickly for account,
-              league, event, and rules support.
+              QUESTS, event, and rules support.
             </p>
           </div>
         </div>
@@ -360,7 +353,7 @@ export default function FaqPage() {
             <div>
               <h2 style={{ margin: 0 }}>FAQ</h2>
               <p className="muted" style={{ margin: "0.35rem 0 0" }}>
-                Quick answers about the league, logging, events, Dungeon Masters,
+                Quick answers about QUESTS, logging, events, Dungeon Masters,
                 tickets, and community expectations.
               </p>
             </div>

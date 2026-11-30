@@ -3165,6 +3165,11 @@ body a.button.league-jump-button {
   align-items: stretch;
 }
 
+:root:not([data-theme="dark"]) body .ggcon-game-expectations,
+:root:not([data-theme="dark"]) body .ggcon-game-expectations :is(p, ul, li) {
+  color: #000000;
+}
+
 .ggcon-game-hero-placeholder {
   display: flex;
   align-items: center;
@@ -3513,6 +3518,10 @@ body a.button.league-jump-button {
 main.page-shell:has(.admin-page-header) .list-card {
   background: rgba(60, 60, 60, 0.62);
   border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+:root:not([data-theme="dark"]) body .grimoire-admin-page .list-card {
+  border: 5px solid var(--comic-ink);
 }
 
 .metric-value {
@@ -6704,6 +6713,21 @@ body .dm-game-detail-page :is(.list-card, .table-wrap) {
 }
 
 body .dm-game-detail-page .stack {
+  min-width: 0;
+}
+
+body .admin-users-page :is(.list-card, .table-wrap, .admin-removal-panel) {
+  border: 5px solid var(--comic-ink) !important;
+  min-width: 0;
+  max-width: 100%;
+}
+
+body .admin-users-page .admin-page-header {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+body .admin-users-page .stack {
   min-width: 0;
 }
 

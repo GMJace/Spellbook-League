@@ -148,7 +148,7 @@ export default async function GrimoireGameDetailPage({ params }: PageProps) {
           </div>
         </section>
 
-        <section className="card ledger-panel stack">
+        <section className="card ledger-panel stack ggcon-game-expectations">
           <p className="eyebrow">What To Expect</p>
           <ul className="contact-list ggcon-feature-list">
             {publicDetails.map((detail) => (

@@ -265,6 +265,13 @@ export default async function GrimoireGatheringPage({
               <p className="muted ggcon-meta-note" style={{ margin: 0 }}>
                 {grimoireEventTicketNotice}
               </p>
+              <Link
+                className="button button-secondary"
+                href={`/grimoire-gathering/events/${encodeURIComponent(event.id)}`}
+                aria-label={`View event: ${event.subtitle}`}
+              >
+                View event
+              </Link>
             </article>
           ))}
         </div>

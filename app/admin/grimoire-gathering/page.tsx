@@ -615,7 +615,7 @@ export default async function AdminGrimoireGatheringPage({
   const reviewMessage = params.review ? reviewMessageMap[params.review] : "";
 
   return (
-    <main className="page-shell">
+    <main className="page-shell grimoire-admin-page">
       <section className="stack">
         {!isStandaloneCuratedGameEdit && eventMessage ? (
           <div className="stack" style={{ gap: "0.35rem" }}>
