@@ -5,7 +5,10 @@ Public pages: `/questing-nights/wednesday`, `/questing-nights/friday`, and
 
 Each public page shows the next three occurrences of that weekday, including
 today until its start time. Each start is calculated separately at 19:00 in
-`America/Edmonton`, so daylight saving changes do not shift the Alberta start.
+`America/Edmonton`, preserving the Alberta start. Alberta adopted permanent
+UTC-6 on November 1, 2026; `lib/alberta-time.ts` handles Node/browser timezone
+databases that still apply the former winter UTC-7 rule. See the
+[Alberta government guidance](https://www.alberta.ca/albertas-new-time-system-abt).
 The existing localized time component displays the resulting instant in the
 visitor's timezone. Unconfigured dates show “Quest to be announced”, with DM
 and tier also to be announced; players can reserve seats before details are set.

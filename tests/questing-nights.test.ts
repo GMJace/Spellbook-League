@@ -7,15 +7,17 @@ import test from "node:test";
 import { build } from "esbuild";
 import { nextQuestingDates, questingNightStart, QUESTING_SEATS } from "../lib/questing-nights";
 
-test("weekly dates stay at 7 PM Alberta time across DST, UTC date changes, and today's cutoff", () => {
-  assert.equal(questingNightStart("wednesday", "2027-01-06").toISOString(), "2027-01-07T02:00:00.000Z");
+test("weekly dates respect Alberta's permanent time, historical DST, UTC date changes, and today's cutoff", () => {
+  assert.equal(questingNightStart("wednesday", "2027-01-06").toISOString(), "2027-01-07T01:00:00.000Z");
   assert.equal(questingNightStart("wednesday", "2027-07-07").toISOString(), "2027-07-08T01:00:00.000Z");
-  assert.equal(questingNightStart("wednesday", "2027-03-10").toISOString(), "2027-03-11T02:00:00.000Z");
+  assert.equal(questingNightStart("wednesday", "2027-03-10").toISOString(), "2027-03-11T01:00:00.000Z");
   assert.equal(questingNightStart("wednesday", "2027-03-17").toISOString(), "2027-03-18T01:00:00.000Z");
   assert.equal(questingNightStart("wednesday", "2027-11-03").toISOString(), "2027-11-04T01:00:00.000Z");
-  assert.equal(questingNightStart("wednesday", "2027-11-10").toISOString(), "2027-11-11T02:00:00.000Z");
-  assert.deepEqual(nextQuestingDates("wednesday", new Date("2027-01-07T01:59:00Z")), ["2027-01-06", "2027-01-13", "2027-01-20"]);
-  assert.deepEqual(nextQuestingDates("wednesday", new Date("2027-01-07T02:00:00Z")), ["2027-01-13", "2027-01-20", "2027-01-27"]);
+  assert.equal(questingNightStart("wednesday", "2027-11-10").toISOString(), "2027-11-11T01:00:00.000Z");
+  assert.equal(questingNightStart("wednesday", "2026-03-04").toISOString(), "2026-03-05T02:00:00.000Z");
+  assert.equal(questingNightStart("wednesday", "2026-03-11").toISOString(), "2026-03-12T01:00:00.000Z");
+  assert.deepEqual(nextQuestingDates("wednesday", new Date("2027-01-07T00:59:00Z")), ["2027-01-06", "2027-01-13", "2027-01-20"]);
+  assert.deepEqual(nextQuestingDates("wednesday", new Date("2027-01-07T01:00:00Z")), ["2027-01-13", "2027-01-20", "2027-01-27"]);
   assert.throws(() => questingNightStart("friday", "2027-01-06"));
   assert.throws(() => questingNightStart("wednesday", "2027-02-31"));
   assert.throws(() => nextQuestingDates("unknown"));

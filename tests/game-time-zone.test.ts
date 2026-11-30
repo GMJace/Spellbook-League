@@ -17,10 +17,17 @@ test("skipped daylight-saving times and invalid calendar inputs are rejected", (
 });
 
 test("repeated hours choose the first occurrence while unchanged edits preserve the saved instant", () => {
-  assert.equal(gameDateToUtc("2026-11-01T01:30", "America/Edmonton"), "2026-11-01T07:30:00.000Z");
-  const saved = "2026-11-01T08:30:00.000Z";
+  assert.equal(gameDateToUtc("2025-11-02T01:30", "America/Edmonton"), "2025-11-02T07:30:00.000Z");
+  const saved = "2025-11-02T08:30:00.000Z";
   const local = formatGameDateInZone(saved, "America/Edmonton");
-  assert.equal(local, "2026-11-01T01:30");
+  assert.equal(local, "2025-11-02T01:30");
   assert.equal(gameDateToUtc(local, "America/Edmonton", saved), saved);
-  assert.equal(gameDateToUtc("2026-11-01T03:30", "America/Edmonton", saved), "2026-11-01T10:30:00.000Z");
+  assert.equal(gameDateToUtc("2025-11-02T03:30", "America/Edmonton", saved), "2025-11-02T10:30:00.000Z");
+});
+
+test("Alberta's permanent UTC-6 rule works even with older ICU timezone data", () => {
+  assert.equal(gameDateToUtc("2026-11-01T02:30", "America/Edmonton"), "2026-11-01T08:30:00.000Z");
+  assert.equal(gameDateToUtc("2027-01-06T19:00", "America/Edmonton"), "2027-01-07T01:00:00.000Z");
+  assert.equal(gameDateToUtc("2027-07-07T19:00", "Canada/Mountain"), "2027-07-08T01:00:00.000Z");
+  assert.equal(formatGameDateInZone("2027-01-07T01:00:00Z", "America/Edmonton"), "2027-01-06T19:00");
 });

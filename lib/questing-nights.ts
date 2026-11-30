@@ -1,4 +1,5 @@
 import { gameDateToUtc } from "@/lib/game-time-zone";
+import { effectiveTimeZone } from "@/lib/alberta-time";
 
 export const QUESTING_TIME_ZONE = "America/Edmonton";
 export const QUESTING_SEATS = 6;
@@ -23,7 +24,7 @@ export function questingNightStart(night: string, date: string) {
 }
 
 export function nextQuestingDates(night: string, now = new Date(), count = 3) {
-  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: QUESTING_TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(now);
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: effectiveTimeZone(QUESTING_TIME_ZONE, now), year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(now);
   const part = (name: string) => parts.find((p) => p.type === name)!.value;
   const cursor = new Date(`${part("year")}-${part("month")}-${part("day")}T12:00:00Z`);
   const series = findQuestingNight(night);

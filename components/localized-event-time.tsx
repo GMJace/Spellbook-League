@@ -1,17 +1,22 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { effectiveTimeZone } from "@/lib/alberta-time";
 
 function formatEventTime(isoString: string, compact: boolean, timeZone?: string) {
-  return new Intl.DateTimeFormat("en-US", {
+  const instant = new Date(isoString);
+  const requestedZone = timeZone ?? new Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const resolvedZone = effectiveTimeZone(requestedZone, instant);
+  const formatted = new Intl.DateTimeFormat("en-US", {
     weekday: compact ? undefined : "short",
     month: "short",
     day: "numeric",
     hour: "numeric",
     minute: "2-digit",
-    timeZone,
+    timeZone: resolvedZone,
     timeZoneName: compact ? undefined : "short",
-  }).format(new Date(isoString));
+  }).format(instant);
+  return resolvedZone !== requestedZone ? formatted.replace("GMT-6", "ABT") : formatted;
 }
 
 export function LocalizedEventTime({
