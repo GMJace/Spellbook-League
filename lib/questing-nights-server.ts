@@ -1,4 +1,5 @@
-import { Prisma, type Tier, type GameStatus } from "@prisma/client";
+import { randomUUID } from "node:crypto";
+import type { Tier, GameStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { nextQuestingDates, questingNightStart } from "@/lib/questing-nights";
 
@@ -6,15 +7,6 @@ export const nightSessionInclude = {
   dm: { select: { id: true, name: true } },
   signups: { orderBy: { id: "asc" as const }, include: { user: { select: { id: true, name: true } } } },
 };
-
-async function transaction<T>(work: (tx: Prisma.TransactionClient) => Promise<T>) {
-  for (let attempt = 0; ; attempt++) {
-    try { return await prisma.$transaction(work, { maxWait: 10000, timeout: 10000 }); }
-    catch (error) {
-      if (attempt >= 2 || !(error instanceof Prisma.PrismaClientKnownRequestError) || !["P2034", "P1008"].includes(error.code)) throw error;
-    }
-  }
-}
 
 export async function getUpcomingNightSessions(night: string, now = new Date()) {
   const dates = nextQuestingDates(night, now);
@@ -29,21 +21,31 @@ export async function joinQuestingNight(night: string, date: string, userId: str
   const startsAt = questingNightStart(night, date);
   if (startsAt <= new Date()) throw new Error("Signup has closed for this session.");
   if (!admin && !nextQuestingDates(night).includes(date)) throw new Error("Choose one of the next three scheduled dates.");
-  return transaction(async (tx) => {
-    const player = await tx.userRole.findUnique({ where: { userId_role: { userId, role: "PLAYER" } } });
-    if (!player) throw new Error("Only registered players can join these sessions.");
-    const session = await tx.questingNightSession.upsert({
-      where: { night_date: { night, date } }, create: { night, date, startsAt }, update: {},
-    });
-    if (session.status !== "SCHEDULED") throw new Error("This session is not open for signup.");
-    await tx.questingNightSignup.upsert({
-      where: { sessionId_userId: { sessionId: session.id, userId } },
-      create: { sessionId: session.id, userId }, update: {},
-    });
-    // Seat allocation is derived from this stable queue, so concurrent signups
-    // cannot assign more than six seats or duplicate an existing signup.
-    return tx.questingNightSignup.findMany({ where: { sessionId: session.id }, orderBy: { id: "asc" } });
-  });
+  const player = await prisma.userRole.findUnique({ where: { userId_role: { userId, role: "PLAYER" } } });
+  if (!player) throw new Error("Only registered players can join these sessions.");
+  const now = Date.now();
+  // Short, atomic writes avoid SQLite read-to-write lock upgrades between
+  // concurrent interactive transactions. Unique indexes arbitrate duplicates.
+  await prisma.$executeRaw`
+    INSERT INTO "QuestingNightSession" ("id", "night", "date", "startsAt", "createdAt", "updatedAt")
+    VALUES (${randomUUID()}, ${night}, ${date}, ${startsAt.getTime()}, ${now}, ${now})
+    ON CONFLICT ("night", "date") DO NOTHING
+  `;
+  const session = await prisma.questingNightSession.findUniqueOrThrow({ where: { night_date: { night, date } } });
+  if (session.status !== "SCHEDULED") throw new Error("This session is not open for signup.");
+  // Recheck eligibility, cancellation, and the start cutoff inside the insert
+  // itself, rather than trusting the earlier reads while an admin may edit.
+  await prisma.$executeRaw`
+    INSERT INTO "QuestingNightSignup" ("sessionId", "userId", "joinedAt")
+    SELECT "id", ${userId}, ${Date.now()} FROM "QuestingNightSession"
+    WHERE "id" = ${session.id} AND "status" = 'SCHEDULED' AND "startsAt" > ${Date.now()}
+      AND EXISTS (SELECT 1 FROM "UserRole" WHERE "userId" = ${userId} AND "role" = 'PLAYER')
+    ON CONFLICT ("sessionId", "userId") DO NOTHING
+  `;
+  const queue = await prisma.questingNightSignup.findMany({ where: { sessionId: session.id }, orderBy: { id: "asc" } });
+  if (!queue.some((signup) => signup.userId === userId)) throw new Error("This signup is no longer available. Refresh the page and try again.");
+  // The first six entries are seated; all remaining entries are waitlisted.
+  return queue;
 }
 
 export async function leaveQuestingNight(night: string, date: string, userId: string) {
