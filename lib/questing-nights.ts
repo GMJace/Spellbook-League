@@ -3,6 +3,10 @@ import { effectiveTimeZone } from "@/lib/alberta-time";
 
 export const QUESTING_TIME_ZONE = "America/Edmonton";
 export const QUESTING_SEATS = 6;
+export const questingNightDetailDefaults = {
+  adventureImagePath: null, gameSummary: null, themes: null, contentAdvisories: null,
+  adventureCode: null, duration: null, source: null,
+};
 export const questingNights = [
   { slug: "wednesday", title: "1SHOT Wednesdays", weekday: 3, image: "/banner-Wednesday.png" },
   { slug: "friday", title: "Beginner Friendly Fridays", weekday: 5, image: "/banner-Friday.png" },
@@ -11,6 +15,15 @@ export const questingNights = [
 
 export function findQuestingNight(slug: string) {
   return questingNights.find((night) => night.slug === slug);
+}
+
+export function hasQuestingNightTitle(title: string) {
+  const normalized = title.trim();
+  return normalized.length > 0 && normalized.toLowerCase() !== "quest to be announced";
+}
+
+export function questingNightDetailsHref(night: string, date: string) {
+  return `/questing-nights/${encodeURIComponent(night)}/${encodeURIComponent(date)}`;
 }
 
 export function questingNightStart(night: string, date: string) {

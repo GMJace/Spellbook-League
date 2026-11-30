@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireRole } from "@/lib/auth";
-import { findQuestingNight, QUESTING_SEATS } from "@/lib/questing-nights";
+import { findQuestingNight, questingNightDetailsHref, QUESTING_SEATS } from "@/lib/questing-nights";
 import { joinQuestingNight, leaveQuestingNight } from "@/lib/questing-nights-server";
 
 export async function updateNightSignup(form: FormData) {
@@ -25,6 +25,11 @@ export async function updateNightSignup(form: FormData) {
     message = error instanceof Error ? error.message : "Unable to update signup. Please try again.";
   }
   revalidatePath(`/questing-nights/${night}`);
+  const detailsHref = questingNightDetailsHref(night, date);
+  revalidatePath(detailsHref);
   revalidatePath("/admin/questing-nights");
+  if (form.get("returnTo") === "details" && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    redirect(`${detailsHref}?message=${encodeURIComponent(message)}`);
+  }
   redirect(`/questing-nights/${night}?message=${encodeURIComponent(message)}#${date}`);
 }

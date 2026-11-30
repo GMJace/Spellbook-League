@@ -38,17 +38,23 @@ test("persistent signups enforce six seats, FIFO waitlists, duplicate prevention
     // Exercise the deployable additive migration, including repeat runs.
     await prisma.$executeRawUnsafe('DROP TABLE "QuestingNightSignup"');
     await prisma.$executeRawUnsafe('DROP TABLE "QuestingNightSession"');
-    const sql = readFileSync("prisma/questing-nights.sql", "utf8").split(";").map((s) => s.trim()).filter(Boolean);
-    for (let repeat = 0; repeat < 2; repeat++) await prisma.$transaction(sql.map((s) => prisma.$executeRawUnsafe(s)));
+    const legacySql = readFileSync("prisma/questing-nights.sql", "utf8").replace(/^\s*"(?:adventureImagePath|gameSummary|themes|contentAdvisories|adventureCode|duration|source)" TEXT,\r?\n/gm, "");
+    await prisma.$transaction(legacySql.split(";").map((s) => s.trim()).filter(Boolean).map((s) => prisma.$executeRawUnsafe(s)));
+    for (let repeat = 0; repeat < 2; repeat++) execFileSync(process.execPath, ["node_modules/tsx/dist/cli.mjs", "prisma/migrate-questing-nights.ts"], { env: process.env, stdio: "pipe" });
+    const columns = await prisma.$queryRawUnsafe<Array<{ name: string }>>('PRAGMA table_info("QuestingNightSession")');
+    assert.ok(columns.some((column) => column.name === "gameSummary"));
     for (let i = 0; i < 9; i++) await prisma.user.create({ data: {
       id: `player-${i}`, name: `Player ${i}`, email: `night-${i}@example.invalid`, roles: { create: { role: "PLAYER" } },
     } });
     await prisma.user.create({ data: { id: "dm-only", name: "DM", email: "night-dm@example.invalid", roles: { create: { role: "DM" } } } });
-    const { joinQuestingNight, leaveQuestingNight, editQuestingNight, getUpcomingNightSessions, getQuestingNightNotices } = await import("../lib/questing-nights-server");
+    const { joinQuestingNight, leaveQuestingNight, editQuestingNight, getUpcomingNightSessions, getQuestingNightNotices, getPublicQuestingNightSession, getQuestingNightPresentation } = await import("../lib/questing-nights-server");
     const date = nextQuestingDates("wednesday")[0];
     const initial = await getUpcomingNightSessions("wednesday");
     assert.equal(initial.length, 3);
     assert.equal(await prisma.questingNightSession.count(), 0, "Reading a public page must not create records");
+    assert.equal(await getPublicQuestingNightSession("wednesday", date), null);
+    assert.equal(await getPublicQuestingNightSession("unknown", date), null);
+    assert.equal(await getPublicQuestingNightSession("friday", date), null);
     await assert.rejects(joinQuestingNight("wednesday", date, "dm-only"), /registered players/);
     await assert.rejects(joinQuestingNight("wednesday", "2000-01-05", "player-0"), /closed/);
     for (let i = 0; i < 6; i++) await joinQuestingNight("wednesday", date, `player-${i}`);
@@ -56,6 +62,7 @@ test("persistent signups enforce six seats, FIFO waitlists, duplicate prevention
     await Promise.all(Array.from({ length: 4 }, () => joinQuestingNight("wednesday", date, "player-7")));
     let session = (await getUpcomingNightSessions("wednesday"))[0];
     assert.equal(session.signups.length, 8);
+    assert.equal(await getPublicQuestingNightSession("wednesday", date), null, "Untitled sessions do not have a public details page");
     assert.equal(session.signups.slice(0, QUESTING_SEATS).length, 6);
     const firstWaiting = session.signups[6].userId;
     await leaveQuestingNight("wednesday", date, "player-0");
@@ -101,6 +108,39 @@ test("persistent signups enforce six seats, FIFO waitlists, duplicate prevention
     session = (await getUpcomingNightSessions("wednesday"))[0];
     assert.ok(!session.signups.some((s) => s.userId === "player-2"));
     assert.ok(session.signups.some((s) => s.userId === "player-3"), "A player cannot remove another player's signup");
+    assert.equal((await getPublicQuestingNightSession("wednesday", date))?.questTitle, "Admin quest");
+    globals.nightTestPlayer = "player-3";
+    await assert.rejects(updateNightSignup(form({ returnTo: "details" })), (error: Error) => error.message.startsWith(`REDIRECT:/questing-nights/wednesday/${date}?message=`));
+
+    await prisma.adventureCatalog.create({ data: {
+      id: "details-module", adventureCode: "CAT-DETAILS", lookupCode: "cat details", title: "Admin quest", lookupTitle: "admin quest", tier: "TIER_3",
+      adventureImagePath: "/catalog.png", gameSummary: "Catalog summary", duration: "4 hours", sourceSheet: "https://example.invalid/catalog",
+    } });
+    session = (await getUpcomingNightSessions("wednesday"))[0];
+    assert.equal((await getQuestingNightPresentation(session)).gameSummary, "Catalog summary");
+    const saveDetails = (overrides: Record<string, string>) => form({ intent: "save", questTitle: "Admin quest", dmId: "dm-only", tier: "TIER_3", status: "SCHEDULED", ...overrides });
+    await assert.rejects(manageQuestingNight(saveDetails({
+      artworkMode: "custom", adventureImagePath: "/custom.png", gameSummary: "Custom quest summary", themes: "Mystery\nExploration",
+      contentAdvisories: "Fantasy combat", adventureCode: "CUSTOM-01", duration: "3 hours", source: "https://example.invalid/custom",
+    })), /REDIRECT:/);
+    session = (await getUpcomingNightSessions("wednesday"))[0];
+    const edited = await getQuestingNightPresentation(session);
+    assert.equal(edited.adventureImagePath, "/custom.png");
+    assert.equal(edited.gameSummary, "Custom quest summary");
+    assert.deepEqual(edited.themes, ["Mystery", "Exploration"]);
+    assert.equal(edited.duration, "3 hours");
+    assert.equal(edited.source, "https://example.invalid/custom");
+    await assert.rejects(manageQuestingNight(saveDetails({ artworkMode: "banner", gameSummary: "" })), /REDIRECT:/);
+    session = (await getUpcomingNightSessions("wednesday"))[0];
+    assert.equal((await getQuestingNightPresentation(session)).isDefaultArtwork, true);
+    assert.equal((await getQuestingNightPresentation(session)).gameSummary, "", "Clearing a custom summary must not restore the catalog summary");
+    const uploadForm = saveDetails({ artworkMode: "custom", adventureImagePath: "" });
+    uploadForm.set("artworkUpload", new File([Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+cThsAAAAASUVORK5CYII=", "base64")], "art.png", { type: "image/png" }));
+    await assert.rejects(manageQuestingNight(uploadForm), /REDIRECT:/);
+    session = (await getUpcomingNightSessions("wednesday"))[0];
+    assert.ok(session.adventureImagePath?.startsWith("data:image/png;base64,"));
+    await assert.rejects(manageQuestingNight(saveDetails({ artworkMode: "custom", adventureImagePath: "javascript:alert(1)" })), /valid\+image/);
+    assert.equal((await getUpcomingNightSessions("wednesday"))[0].adventureImagePath, session.adventureImagePath);
 
     const boardNow = new Date("2030-01-01T12:00:00Z");
     const wednesdays = nextQuestingDates("wednesday", boardNow, 4);
@@ -119,7 +159,7 @@ test("persistent signups enforce six seats, FIFO waitlists, duplicate prevention
     const notices = await getQuestingNightNotices(boardNow);
     assert.deepEqual(notices.map((notice) => notice.title), ["Wednesday quest", "Friday quest", "Saturday quest"]);
     assert.ok(notices.every((notice) => notice.gm === "DM"));
-    assert.equal(notices[0].href, `/questing-nights/wednesday#${wednesdays[0]}`);
+    assert.equal(notices[0].href, `/questing-nights/wednesday/${wednesdays[0]}`);
     assert.equal(notices[0].dateTime, questingNightStart("wednesday", wednesdays[0]).toISOString());
     delete globals.nightTestAdmin;
     delete globals.nightTestPlayer;

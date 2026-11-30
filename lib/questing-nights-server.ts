@@ -1,12 +1,47 @@
 import { randomUUID } from "node:crypto";
 import type { Tier, GameStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { nextQuestingDates, questingNightStart, questingNights } from "@/lib/questing-nights";
+import { normalizeAdventureLookupValue } from "@/lib/adventure-catalog";
+import { parseStoredGameSummary } from "@/lib/game-summary";
+import { findQuestingNight, hasQuestingNightTitle, nextQuestingDates, questingNightDetailDefaults, questingNightDetailsHref, questingNightStart, questingNights } from "@/lib/questing-nights";
+
+type QuestDetails = { [Key in keyof typeof questingNightDetailDefaults]?: string | null };
+
+export async function getQuestingNightPresentation(session: QuestDetails & { night: string; questTitle: string; tier: Tier | null }) {
+  const matches = await prisma.adventureCatalog.findMany({
+    where: { isActive: true, lookupTitle: normalizeAdventureLookupValue(session.questTitle), ...(session.tier ? { tier: session.tier } : {}) },
+    select: { adventureCode: true, adventureImagePath: true, gameSummary: true, duration: true, sourceSheet: true },
+    take: 2,
+  });
+  const catalog = matches.length === 1 ? matches[0] : null;
+  const summary = parseStoredGameSummary(catalog?.gameSummary);
+  const lines = (value: string) => value.split(/\r?\n/).map((line) => line.trim().replace(/^[•*-]\s*/, "")).filter(Boolean);
+  const image = session.adventureImagePath ?? catalog?.adventureImagePath;
+  return {
+    adventureImagePath: image || findQuestingNight(session.night)!.image,
+    isDefaultArtwork: !image,
+    catalogArtwork: catalog?.adventureImagePath || findQuestingNight(session.night)!.image,
+    gameSummary: session.gameSummary ?? summary.gameSummary,
+    themes: lines(session.themes ?? summary.themes.join("\n")),
+    contentAdvisories: lines(session.contentAdvisories ?? summary.contentAdvisories.join("\n")),
+    adventureCode: session.adventureCode ?? catalog?.adventureCode ?? "",
+    duration: session.duration ?? catalog?.duration ?? "",
+    source: session.source ?? catalog?.sourceSheet ?? "",
+  };
+}
 
 export const nightSessionInclude = {
   dm: { select: { id: true, name: true } },
   signups: { orderBy: { id: "asc" as const }, include: { user: { select: { id: true, name: true } } } },
 };
+
+export async function getPublicQuestingNightSession(night: string, date: string) {
+  try { questingNightStart(night, date); } catch { return null; }
+  const session = await prisma.questingNightSession.findUnique({
+    where: { night_date: { night, date } }, include: nightSessionInclude,
+  });
+  return session && hasQuestingNightTitle(session.questTitle) ? session : null;
+}
 
 export async function getQuestingNightNotices(now = new Date()) {
   const sessions = await prisma.questingNightSession.findMany({
@@ -19,8 +54,8 @@ export async function getQuestingNightNotices(now = new Date()) {
     select: { night: true, date: true, startsAt: true, questTitle: true, dm: { select: { name: true } } },
     orderBy: [{ startsAt: "asc" }, { questTitle: "asc" }],
   });
-  return sessions.map((session) => ({
-    href: `/questing-nights/${session.night}#${session.date}`,
+  return sessions.filter((session) => hasQuestingNightTitle(session.questTitle)).map((session) => ({
+    href: questingNightDetailsHref(session.night, session.date),
     title: session.questTitle,
     gm: session.dm?.name ?? "DM to be announced",
     dateTime: session.startsAt.toISOString(),
@@ -31,6 +66,7 @@ export async function getUpcomingNightSessions(night: string, now = new Date()) 
   const dates = nextQuestingDates(night, now);
   const saved = await prisma.questingNightSession.findMany({ where: { night, date: { in: dates } }, include: nightSessionInclude });
   return dates.map((date) => saved.find((session) => session.date === date) ?? {
+    ...questingNightDetailDefaults,
     id: null, night, date, startsAt: questingNightStart(night, date), questTitle: "Quest to be announced",
     dmId: null, dm: null, tier: null, status: "SCHEDULED" as const, signups: [],
   });
@@ -74,15 +110,16 @@ export async function leaveQuestingNight(night: string, date: string, userId: st
   await prisma.questingNightSignup.deleteMany({ where: { sessionId: session.id, userId } });
 }
 
-export async function editQuestingNight(input: { night: string; date: string; questTitle: string; dmId: string | null; tier: Tier | null; status: GameStatus }) {
+export async function editQuestingNight(input: QuestDetails & { night: string; date: string; questTitle: string; dmId: string | null; tier: Tier | null; status: GameStatus }) {
   const startsAt = questingNightStart(input.night, input.date);
   if (!input.questTitle.trim() || input.questTitle.length > 200) throw new Error("Enter a quest title of up to 200 characters.");
   if (input.dmId && !await prisma.userRole.findUnique({ where: { userId_role: { userId: input.dmId, role: "DM" } } })) {
     throw new Error("Choose a registered DM.");
   }
+  const { night, date, ...values } = input;
   return prisma.questingNightSession.upsert({
     where: { night_date: { night: input.night, date: input.date } },
     create: { ...input, questTitle: input.questTitle.trim(), startsAt },
-    update: { questTitle: input.questTitle.trim(), dmId: input.dmId, tier: input.tier, status: input.status },
+    update: { ...values, questTitle: input.questTitle.trim() },
   });
 }

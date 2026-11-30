@@ -24,6 +24,16 @@ test("catalog search supports either field and selected records stay unambiguous
     assert.equal(codeResults.matches.length, 2);
     const titleResults = await (await search(new Request("http://localhost/api/adventure-catalog/search?q=Second"))).json();
     assert.equal(titleResults.matches[0].id, "catalog-two");
+    const exactSearch = async (q: string) => (await (await search(new Request(`http://localhost/api/adventure-catalog/search?q=${encodeURIComponent(q)}&includeExact=1`))).json());
+    assert.equal((await exactSearch("second adventure")).exactMatches[0].id, "catalog-two");
+    assert.equal((await exactSearch("Second")).exactMatches.length, 0);
+    assert.equal(titleResults.exactMatches, undefined, "Existing search consumers retain the original response shape");
+    await prisma.adventureCatalog.createMany({ data: [
+      { id: "same-title", adventureCode: "TEST-02", lookupCode: "test 02", title: "Second adventure", lookupTitle: "second adventure", tier: "TIER_3" },
+      { id: "inactive-title", adventureCode: "INACTIVE", lookupCode: "inactive", title: "Hidden adventure", lookupTitle: "hidden adventure", tier: "TIER_1", isActive: false },
+    ] });
+    assert.equal((await exactSearch("Second adventure")).exactMatches.length, 2, "Ambiguous titles must not autofill automatically");
+    assert.equal((await exactSearch("Hidden adventure")).exactMatches.length, 0);
     const { GET: lookup } = await import("../app/api/adventure-catalog/lookup/route");
     const selected = await (await lookup(new Request("http://localhost/api/adventure-catalog/lookup?catalogId=catalog-two"))).json();
     assert.equal(selected.match.title, "Second adventure");

@@ -193,6 +193,13 @@ model QuestingNightSession {
   date        String
   startsAt    DateTime
   questTitle  String               @default("Quest to be announced")
+  adventureImagePath String?
+  gameSummary String?
+  themes String?
+  contentAdvisories String?
+  adventureCode String?
+  duration String?
+  source String?
   dmId        String?
   tier        Tier?
   status      GameStatus           @default(SCHEDULED)

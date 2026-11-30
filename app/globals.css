@@ -6802,6 +6802,13 @@ body .list-card.homepage-questing-night-card {
 .questing-night-session-card { min-width: 0; align-content: start; overflow-wrap: anywhere; }
 .questing-night-session-card ol { padding-left: 1.5rem; }
 .questing-night-admin-attendance li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+body .admin-questing-nights-page .admin-page-header {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+body .admin-questing-nights-page .questing-night-date-picker {
+  border: 5px solid var(--comic-ink) !important;
+}
 @media (max-width: 860px) {
   .questing-night-session-grid { grid-template-columns: minmax(0, 1fr); }
 }

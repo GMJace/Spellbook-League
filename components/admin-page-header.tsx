@@ -91,7 +91,7 @@ export async function AdminPageHeader({
   extraActions,
   title,
 }: {
-  description: string;
+  description?: string;
   extraActions?: React.ReactNode;
   navigationRole?: AdminNavigationRole;
   title: string;
@@ -107,9 +107,11 @@ export async function AdminPageHeader({
           Admin
         </p>
         <h1 style={{ margin: "0.35rem 0 0" }}>{title}</h1>
-        <p className="muted" style={{ margin: "0.5rem 0 0" }}>
-          {description}
-        </p>
+        {description ? (
+          <p className="muted" style={{ margin: "0.5rem 0 0" }}>
+            {description}
+          </p>
+        ) : null}
       </div>
 
       {extraActions ? (
