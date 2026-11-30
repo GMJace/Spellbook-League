@@ -1,12 +1,12 @@
 import { randomInt } from "node:crypto";
-import { prisma } from "@/lib/prisma";
 import { isRarityAllowedForChest } from "@/lib/loot-chest";
+import { withRewardTransaction } from "@/lib/reward-transactions";
 
 class EmptyChestPool extends Error {}
 
 export async function redeemCharacterChest(userId: string, characterId: string, code: string) {
   try {
-    return await prisma.$transaction(async (tx) => {
+    return await withRewardTransaction(async (tx) => {
       // Claim the code before drawing, so concurrent submissions cannot award twice.
       const claimed = await tx.gameParticipant.updateMany({
         where: { chestCode: code, userId, characterId, logStatus: "APPROVED", chestCodeRedeemedAt: null, game: { status: "COMPLETED" } },

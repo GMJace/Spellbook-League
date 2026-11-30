@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { normalizeAdventureLookupValue } from "@/lib/adventure-catalog";
 import { parseStoredGameSummary } from "@/lib/game-summary";
 import { createNotifications } from "@/lib/notifications";
+import { withRewardTransaction } from "@/lib/reward-transactions";
 import { findQuestingNight, hasQuestingNightTitle, nextQuestingDates, questingNightDetailDefaults, questingNightDetailsHref, questingNightStart, questingNights, QUESTING_SEATS } from "@/lib/questing-nights";
 
 type QuestDetails = { [Key in keyof typeof questingNightDetailDefaults]?: string | null };
@@ -119,7 +120,7 @@ export async function editQuestingNight(input: QuestDetails & { night: string; d
     throw new Error("Choose a registered DM.");
   }
   const { night, date, ...values } = input;
-  return prisma.$transaction(async (tx) => {
+  return withRewardTransaction(async (tx) => {
     const previous = await tx.questingNightSession.findUnique({ where: { night_date: { night, date } }, select: { status: true, generateLootChestCodes: true } });
     const session = await tx.questingNightSession.upsert({
       where: { night_date: { night: input.night, date: input.date } },

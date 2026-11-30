@@ -1,5 +1,5 @@
-import { prisma } from "@/lib/prisma";
 import { chestAwardForGame } from "@/lib/loot-chest";
+import { withRewardTransaction } from "@/lib/reward-transactions";
 
 export async function approveCompletedGameLog(input: {
   userId: string;
@@ -7,7 +7,7 @@ export async function approveCompletedGameLog(input: {
   participantId: string;
   log: { downtimeDaysAwarded: number; rewardsSummary: string; magicItemsAwarded?: string; consumablesAwarded?: string; spellbookAwarded?: string; sessionNotes?: string };
 }) {
-  return prisma.$transaction(async (tx) => {
+  return withRewardTransaction(async (tx) => {
     const participant = await tx.gameParticipant.findFirst({
       where: { id: input.participantId, characterId: input.characterId, userId: input.userId, logStatus: "PENDING", game: { status: "COMPLETED" } },
       include: { game: true },

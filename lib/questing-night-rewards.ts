@@ -1,12 +1,12 @@
-import { prisma } from "@/lib/prisma";
 import { chestAwardForGame } from "@/lib/loot-chest";
 import { getQuestingNightPresentation } from "@/lib/questing-nights-server";
 import { QUESTING_SEATS, questingNightStart } from "@/lib/questing-nights";
 import { serializeGameSummarySections } from "@/lib/game-summary";
+import { withRewardTransaction } from "@/lib/reward-transactions";
 
 export async function acceptCompletedQuestingNight(night: string, date: string, userId: string, characterId: string) {
   questingNightStart(night, date);
-  return prisma.$transaction(async (tx) => {
+  return withRewardTransaction(async (tx) => {
     // Serialize acceptance for this night before reading or creating its shared game record.
     const locked = await tx.questingNightSession.updateMany({ where: { night, date }, data: { updatedAt: new Date() } });
     if (!locked.count) throw new Error("This quest was not found.");
