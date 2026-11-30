@@ -6731,6 +6731,31 @@ body .admin-users-page .stack {
   min-width: 0;
 }
 
+.admin-site {
+  display: contents;
+}
+
+.site-main > .admin-site > .stack {
+  --page-section-gap: 1.75rem;
+  gap: var(--page-section-gap);
+}
+
+body .admin-site main :is(.card, .panel, .ledger-panel, .list-card, .table-wrap, .metric, .admin-removal-panel, .admin-removal-summary, .admin-page-menu-details) {
+  border: 5px solid var(--comic-ink) !important;
+  min-width: 0;
+  max-width: 100%;
+}
+
+body .admin-site main .admin-page-header,
+body .admin-site .character-workflow-page > .panel:first-child {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+body .admin-site main .stack {
+  min-width: 0;
+}
+
 body .dm-service-page .dm-service-award-group h3 {
   color: var(--comic-ink) !important;
   text-shadow: none !important;
