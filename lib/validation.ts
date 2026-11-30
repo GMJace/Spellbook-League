@@ -371,6 +371,7 @@ export const gameSchema = z.object({
   gameSummary: z.string().trim().max(1500).default(""),
   ticketPrice: z.string().trim().min(1).max(40),
   isGrimTidings: z.boolean().default(false),
+  generateLootChestCodes: z.boolean().default(false),
   grimTidingCost: z.preprocess(
     (value) => {
       if (typeof value === "string") {

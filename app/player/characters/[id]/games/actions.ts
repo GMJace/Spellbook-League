@@ -11,7 +11,7 @@ import {
   hasStructuredGameRewardSelectionFields,
   readGameRewardSelectionsFromFormData,
 } from "@/lib/game-reward-selections";
-import { generateChestCode } from "@/lib/loot-chest";
+import { generateChestCode, chestAwardForGame } from "@/lib/loot-chest";
 import { createNotification } from "@/lib/notifications";
 import {
   buildImportedRewardStrings,
@@ -109,13 +109,14 @@ async function requireOwnedLoggedGame(characterId: string, gameId: string) {
   return { user, character, participant };
 }
 
-function getApprovedParticipantUpdate(status: "SCHEDULED" | "COMPLETED" | "CANCELLED") {
+function getApprovedParticipantUpdate(status: "SCHEDULED" | "COMPLETED" | "CANCELLED", tier: "TIER_1" | "TIER_2" | "TIER_3" | "TIER_4") {
   const isCompleted = status === "COMPLETED";
 
   return {
     logStatus: "APPROVED" as const,
     approvedAt: isCompleted ? new Date() : null,
     chestCode: isCompleted ? generateChestCode() : null,
+    chestTier: isCompleted ? tier : null,
     chestCodeRedeemedAt: null,
     logDowntimeDaysAwarded: null,
     logRewardsSummary: null,
@@ -199,7 +200,7 @@ async function createApprovedPlayerManagedGameLog({
   tx: Prisma.TransactionClient;
   user: { id: string; name: string };
 }) {
-  const participantDefaults = getApprovedParticipantUpdate(data.status);
+  const participantDefaults = getApprovedParticipantUpdate(data.status, data.tier);
 
   const createdGame = await tx.game.create({
     data: {
@@ -517,7 +518,7 @@ export async function updatePlayerGameLog(
   }
 
   const isPlayerManagedLog = participant.game.loggedByUserId === participant.userId;
-  const participantDefaults = getApprovedParticipantUpdate(parsed.data.status);
+  const participantDefaults = getApprovedParticipantUpdate(parsed.data.status, parsed.data.tier);
   const formattedDate = formatNotificationDate(parsed.data.datePlayed);
 
   await prisma.$transaction(async (tx) => {
@@ -550,7 +551,8 @@ export async function updatePlayerGameLog(
         },
         data: {
           ...participantDefaults,
-          chestCode: participantDefaults.chestCode ?? participant.chestCode,
+          chestCode: participant.chestCode ?? participantDefaults.chestCode,
+          chestTier: participant.chestTier ?? (participant.chestCode ? participant.game.tier : participantDefaults.chestTier),
           chestCodeRedeemedAt:
             participantDefaults.chestCode && !participant.chestCode
               ? null
@@ -566,7 +568,7 @@ export async function updatePlayerGameLog(
         data: {
           logStatus: "APPROVED",
           approvedAt: participant.approvedAt ?? new Date(),
-          chestCode: participant.chestCode ?? generateChestCode(),
+          ...chestAwardForGame(participant.game, participant),
           logDowntimeDaysAwarded: parsed.data.downtimeDaysAwarded,
           logRewardsSummary: parsed.data.rewardsSummary,
           logMagicItemsAwarded: parsed.data.magicItemsAwarded,

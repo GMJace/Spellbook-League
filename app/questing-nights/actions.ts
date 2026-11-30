@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { requireRole } from "@/lib/auth";
 import { findQuestingNight, questingNightDetailsHref, QUESTING_SEATS } from "@/lib/questing-nights";
 import { joinQuestingNight, leaveQuestingNight } from "@/lib/questing-nights-server";
+import { acceptCompletedQuestingNight } from "@/lib/questing-night-rewards";
 
 export async function updateNightSignup(form: FormData) {
   const user = await requireRole("PLAYER");
@@ -32,4 +33,25 @@ export async function updateNightSignup(form: FormData) {
     redirect(`${detailsHref}?message=${encodeURIComponent(message)}`);
   }
   redirect(`/questing-nights/${night}?message=${encodeURIComponent(message)}#${date}`);
+}
+
+export async function acceptNightQuest(form: FormData) {
+  const user = await requireRole("PLAYER");
+  const night = String(form.get("night") ?? "");
+  const date = String(form.get("date") ?? "");
+  const characterId = String(form.get("characterId") ?? "");
+  if (!findQuestingNight(night) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error("Choose a valid questing night.");
+  let accepted: Awaited<ReturnType<typeof acceptCompletedQuestingNight>>;
+  try {
+    accepted = await acceptCompletedQuestingNight(night, date, user.id, characterId);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Unable to accept this quest. Please try again.";
+    redirect(`${questingNightDetailsHref(night, date)}?message=${encodeURIComponent(message)}`);
+  }
+  revalidatePath(`/questing-nights/${night}`);
+  revalidatePath(questingNightDetailsHref(night, date));
+  revalidatePath(`/player/characters/${accepted.characterId}`);
+  revalidatePath("/player");
+  revalidatePath("/dm");
+  redirect(`/player/characters/${accepted.characterId}?reviewed=1`);
 }

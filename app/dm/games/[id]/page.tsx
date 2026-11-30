@@ -77,7 +77,7 @@ export default async function DmGameDetailPage({ params }: PageProps) {
   );
 
   return (
-    <main className="page-shell">
+    <main className="page-shell dm-game-detail-page">
       <section className="stack">
         <div className="section-heading">
           <div>

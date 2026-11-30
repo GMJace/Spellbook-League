@@ -5,6 +5,7 @@ import { manageQuestingNight } from "@/app/admin/questing-nights/actions";
 import type { AdventureCatalogAutofillPayload } from "@/lib/adventure-catalog";
 import { parseStoredGameSummary } from "@/lib/game-summary";
 import { formatTier, type Tier } from "@/lib/utils";
+import { STORY_REWARD_DESCRIPTION } from "@/lib/story-rewards";
 
 type Fields = {
   questTitle: string; adventureCode: string; dmId: string; tier: string; status: string;
@@ -14,10 +15,11 @@ type Fields = {
 type Match = { id: string; title: string; adventureCode: string; tier: Tier };
 
 export function AdminQuestingNightForm({ night, date, initialValues, dms, currentArtwork, catalogArtwork: initialCatalogArtwork, bannerImage }: {
-  night: string; date: string; initialValues: Fields; dms: Array<{ id: string; name: string }>;
+  night: string; date: string; initialValues: Fields & { generateLootChestCodes?: boolean }; dms: Array<{ id: string; name: string }>;
   currentArtwork: string; catalogArtwork: string; bannerImage: string;
 }) {
   const [values, setValues] = useState(initialValues);
+  const [generateLootChestCodes, setGenerateLootChestCodes] = useState(initialValues.generateLootChestCodes ?? false);
   const [query, setQuery] = useState<string | null>(null);
   const [matches, setMatches] = useState<Match[]>([]);
   const [message, setMessage] = useState("");
@@ -51,7 +53,7 @@ export function AdminQuestingNightForm({ night, date, initialValues, dms, curren
   useEffect(() => () => requestRef.current?.abort(), []);
   useEffect(() => {
     if (query === null) return;
-    if (query.trim().length < 2) { setMatches([]); setMessage(""); setLoading(false); return; }
+    if (query.trim().length < 4) { setMatches([]); setMessage(""); setLoading(false); return; }
     const controller = new AbortController();
     requestRef.current?.abort();
     requestRef.current = controller;
@@ -92,14 +94,22 @@ export function AdminQuestingNightForm({ night, date, initialValues, dms, curren
   return (
     <form action={manageQuestingNight} className="stack">
       <input type="hidden" name="night" value={night} /><input type="hidden" name="date" value={date} />
-      <label>Quest title<input name="questTitle" value={values.questTitle} maxLength={200} required onChange={(event) => { requestRef.current?.abort(); setField("questTitle", event.target.value); setQuery(event.target.value); }} /></label>
-      <p className="muted" style={{ margin: 0 }}>An exact, unique title fills in catalog details automatically. You can also select a match below.</p>
+      <label>Quest title<input name="questTitle" value={values.questTitle} maxLength={200} required autoComplete="off" onChange={(event) => { requestRef.current?.abort(); setField("questTitle", event.target.value); setQuery(event.target.value); }} /></label>
       {message ? <p role="status" style={{ margin: 0 }}>{message}</p> : null}
       {matches.length ? <div className="stack" aria-label="Matching modules">{matches.map((match) => <button key={match.id} type="button" className="button button-secondary" onClick={() => void chooseModule(match.id)}>{match.adventureCode} — {match.title} · {formatTier(match.tier)}</button>)}</div> : null}
-      <label>Adventure code<input name="adventureCode" value={values.adventureCode} maxLength={80} onChange={(event) => setField("adventureCode", event.target.value)} /></label>
+      <label>Adventure code<input name="adventureCode" value={values.adventureCode} maxLength={80} autoComplete="off" onChange={(event) => { requestRef.current?.abort(); setField("adventureCode", event.target.value); setQuery(event.target.value); }} /></label>
+      <p className="muted" style={{ margin: 0 }}>Type at least 4 characters of a quest title or adventure code to see matching modules. Select a match to fill in its available details. An exact, unique title fills them in automatically.</p>
       <label>DM<select name="dmId" value={values.dmId} onChange={(event) => setField("dmId", event.target.value)}><option value="">To be announced</option>{dms.map((dm) => <option key={dm.id} value={dm.id}>{dm.name}</option>)}</select></label>
       <label>Tier<select name="tier" value={values.tier} onChange={(event) => setField("tier", event.target.value)}><option value="">To be announced</option>{(["TIER_1", "TIER_2", "TIER_3", "TIER_4"] as const).map((tier) => <option key={tier} value={tier}>{formatTier(tier)}</option>)}</select></label>
       <label>Status<select name="status" value={values.status} onChange={(event) => setField("status", event.target.value)}><option value="SCHEDULED">Scheduled</option><option value="CANCELLED">Cancelled</option><option value="COMPLETED">Completed</option></select></label>
+      <div className="stack">
+        <h3 style={{ margin: 0 }}>Story Reward Selections</h3>
+        <label className="checkbox-row">
+          <input name="generateLootChestCodes" type="checkbox" checked={generateLootChestCodes} onChange={(event) => setGenerateLootChestCodes(event.target.checked)} />
+          Generate Loot Chest Code for players when complete.
+        </label>
+        <p className="muted" style={{ margin: 0 }}>{STORY_REWARD_DESCRIPTION}</p>
+      </div>
       <label>Artwork<select name="artworkMode" value={values.artworkMode} onChange={(event) => setField("artworkMode", event.target.value)}><option value="catalog">Use matching catalog artwork</option><option value="banner">Use the Questing Night banner</option><option value="custom">Use custom artwork</option></select></label>
       <input type="hidden" name="adventureImagePath" value={values.adventureImagePath} />
       <label>Custom image URL or site path<input value={values.adventureImagePath.startsWith("data:") ? "" : values.adventureImagePath} placeholder="https://… or /image.png" onChange={(event) => { setField("adventureImagePath", event.target.value); if (uploadRef.current) uploadRef.current.value = ""; }} /></label>

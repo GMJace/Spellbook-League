@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { formatZonedDate } from "@/lib/alberta-time";
+import { CHEST_MAX_RARITY } from "@/lib/loot-chest";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
@@ -1518,6 +1519,9 @@ export default async function CharacterLogsheetPage({
                             {participant.game.title}
                           </p>
                           <strong>{participant.chestCode}</strong>
+                          <p className="muted" style={{ margin: "0.25rem 0 0" }}>
+                            {(participant.chestTier ?? participant.game.tier).replace("TIER_", "Tier ")} · Maximum rarity: {CHEST_MAX_RARITY[participant.chestTier ?? participant.game.tier]}
+                          </p>
                           <p className="muted" style={{ margin: "0.25rem 0 0" }}>
                             {formatDate(participant.game.datePlayed)}
                           </p>

@@ -12,6 +12,7 @@ import {
   saveMagicItemCardImageUpload,
 } from "@/lib/magic-item-card-image-upload";
 import { prisma } from "@/lib/prisma";
+import { isRarityAllowedForChest } from "@/lib/loot-chest";
 
 function normalizeText(value: FormDataEntryValue | null) {
   return String(value ?? "").trim();
@@ -272,6 +273,7 @@ export async function awardMagicItemCard(formData: FormData) {
             game: {
               select: {
                 title: true,
+                tier: true,
               },
             },
           },
@@ -305,6 +307,10 @@ export async function awardMagicItemCard(formData: FormData) {
 
       if (!currentDefinition) {
         throw new Error("CARD_DEFINITION_NOT_FOUND");
+      }
+
+      if (participant && !isRarityAllowedForChest(currentDefinition.rarity, participant.chestTier ?? participant.game.tier)) {
+        throw new Error("CHEST_RARITY_LIMIT");
       }
 
       const nextEditionNumber = currentDefinition.awardedCount + 1;
@@ -343,6 +349,9 @@ export async function awardMagicItemCard(formData: FormData) {
       });
     });
   } catch (error) {
+    if (error instanceof Error && error.message === "CHEST_RARITY_LIMIT") {
+      redirect(cardDetailHref(definitionId, "rarity-limit"));
+    }
     if (error instanceof Error && error.message === "CARD_EDITION_LIMIT_REACHED") {
       redirect(cardDetailHref(definitionId, "limit-reached"));
     }

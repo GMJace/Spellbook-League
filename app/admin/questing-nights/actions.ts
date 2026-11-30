@@ -23,6 +23,7 @@ export async function manageQuestingNight(form: FormData) {
         dmId: z.string().nullable(),
         tier: z.enum(["TIER_1", "TIER_2", "TIER_3", "TIER_4"]).nullable(),
         status: z.enum(["SCHEDULED", "CANCELLED", "COMPLETED"]),
+        generateLootChestCodes: z.boolean(),
         gameSummary: z.string().trim().max(15000).optional(),
         themes: z.string().trim().max(5000).optional(),
         contentAdvisories: z.string().trim().max(5000).optional(),
@@ -31,6 +32,7 @@ export async function manageQuestingNight(form: FormData) {
         source: z.string().trim().max(2000).optional(),
       }).safeParse({
         questTitle: form.get("questTitle"), dmId: form.get("dmId") || null, tier: form.get("tier") || null, status: form.get("status"),
+        generateLootChestCodes: form.get("generateLootChestCodes") === "on",
         ...Object.fromEntries(["gameSummary", "themes", "contentAdvisories", "adventureCode", "duration", "source"].filter((key) => form.has(key)).map((key) => [key, form.get(key)])),
       });
       if (!values.success) throw new Error("Check the quest details and field lengths.");
@@ -66,6 +68,8 @@ export async function manageQuestingNight(form: FormData) {
   if (findQuestingNight(night) && /^\d{4}-\d{2}-\d{2}$/.test(date)) revalidatePath(questingNightDetailsHref(night, date));
   revalidatePath("/admin/questing-nights");
   revalidatePath("/");
+  revalidatePath("/player");
+  revalidatePath("/dm");
   const query = new URLSearchParams({ message });
   if (findQuestingNight(night) && /^\d{4}-\d{2}-\d{2}$/.test(date)) { query.set("night", night); query.set("date", date); }
   redirect(`/admin/questing-nights?${query}`);

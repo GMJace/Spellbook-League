@@ -87,6 +87,7 @@ export default async function EditGamePage({ params }: PageProps) {
     gameSummary: game.gameSummary,
     ticketPrice: game.ticketPrice,
     isGrimTidings: game.isGrimTidings,
+    generateLootChestCodes: game.generateLootChestCodes,
     grimTidingCost: String(game.grimTidingCost ?? 1),
     hasTicketAccessCode: Boolean(game.ticketAccessCodeHash),
     adventureImagePath: game.adventureImagePath,

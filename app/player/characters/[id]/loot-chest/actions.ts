@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { requireRole } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { redeemCharacterChest } from "@/lib/redeem-loot-chest";
 
 function normalizeChestCode(value: FormDataEntryValue | null) {
   const compact = String(value ?? "")
@@ -33,39 +33,13 @@ export async function redeemChestCode(characterId: string, formData: FormData) {
     redirect(buildLootChestHref(characterId, { error: "missing-code" }));
   }
 
-  const participant = await prisma.gameParticipant.findFirst({
-    where: {
-      chestCode: code,
-      characterId,
-      userId: user.id,
-      logStatus: "APPROVED",
-      game: {
-        status: "COMPLETED",
-      },
-    },
-    select: {
-      id: true,
-      chestCodeRedeemedAt: true,
-    },
-  });
-
-  if (!participant) {
-    redirect(buildLootChestHref(characterId, { error: "invalid-code", code }));
-  }
-
-  if (participant.chestCodeRedeemedAt) {
-    redirect(buildLootChestHref(characterId, { error: "already-redeemed", code }));
-  }
-
-  await prisma.gameParticipant.update({
-    where: { id: participant.id },
-    data: {
-      chestCodeRedeemedAt: new Date(),
-    },
-  });
+  const result = await redeemCharacterChest(user.id, characterId, code);
+  if (result.status !== "redeemed") redirect(buildLootChestHref(characterId, { error: result.status, code }));
 
   revalidatePath(`/player/characters/${characterId}`);
   revalidatePath(`/player/characters/${characterId}/loot-chest`);
+  revalidatePath("/");
+  revalidatePath("/admin/magic-item-cards");
 
   redirect(buildLootChestHref(characterId, { redeemed: "1", code }));
 }

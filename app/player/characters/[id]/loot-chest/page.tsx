@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { redeemChestCode } from "@/app/player/characters/[id]/loot-chest/actions";
 import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { CHEST_MAX_RARITY } from "@/lib/loot-chest";
+import { MagicItemCardCollection } from "@/components/magic-item-card";
 
 export const dynamic = "force-dynamic";
 
@@ -37,14 +39,22 @@ export default async function LootChestPage({
     notFound();
   }
 
-  const statusMessage = resolvedSearchParams?.redeemed
-    ? "Chest code redeemed."
+  const chest = resolvedSearchParams?.code ? await prisma.gameParticipant.findFirst({
+    where: { userId: user.id, characterId: character.id, chestCode: resolvedSearchParams.code, logStatus: "APPROVED", game: { status: "COMPLETED" } },
+    include: { magicItemCards: { orderBy: { createdAt: "asc" } }, game: { select: { tier: true } } },
+  }) : null;
+  const chestTier = chest ? chest.chestTier ?? chest.game.tier : null;
+
+  const statusMessage = resolvedSearchParams?.redeemed && chest?.chestCodeRedeemedAt
+    ? "Chest code redeemed. Your Magic Item Card has been added to your character."
     : resolvedSearchParams?.error === "already-redeemed"
       ? "That chest code was already redeemed."
       : resolvedSearchParams?.error === "invalid-code"
         ? "That chest code was not found for this character."
         : resolvedSearchParams?.error === "missing-code"
           ? "Enter a chest code to redeem."
+          : resolvedSearchParams?.error === "no-rewards"
+            ? "No Magic Item Cards are currently available within this chest's rarity limit. Your code has not been used. Please try again later."
           : "";
 
   return (
@@ -57,6 +67,9 @@ export default async function LootChestPage({
             <p className="muted" style={{ margin: "0.5rem 0 0" }}>
               Redeem a chest code for {character.name}.
             </p>
+            {chestTier ? <p className="muted" style={{ margin: "0.5rem 0 0" }}>
+              {chestTier.replace("TIER_", "Tier ")} · Maximum rarity: {CHEST_MAX_RARITY[chestTier]}
+            </p> : null}
           </div>
           <Link className="button button-secondary" href={`/player/characters/${character.id}`}>
             Back to character
@@ -91,17 +104,14 @@ export default async function LootChestPage({
         </form>
       </section>
 
-      {resolvedSearchParams?.redeemed ? (
+      {chest?.chestCodeRedeemedAt && chest.magicItemCards.length ? (
         <section className="loot-chest-reward-section">
-          <article className="loot-chest-magic-card">
-            <div className="loot-chest-magic-card-inner">
-              <p className="eyebrow" style={{ margin: 0 }}>Magic item</p>
-              <h2 style={{ margin: 0 }}>Reward card</h2>
-              <p className="muted" style={{ margin: 0 }}>
-                Magic item card reveal will appear here.
-              </p>
-            </div>
-          </article>
+          <MagicItemCardCollection cards={chest.magicItemCards.map((card) => ({
+            id: card.id, itemName: card.itemName, countsAs: card.countsAs, minorProperty: card.minorProperty,
+            rarity: card.rarity, flavorNotes: card.flavorNotes, frontImagePath: card.frontImagePath,
+            backImagePath: card.backImagePath, limitedEditionLimit: card.limitedEditionLimit,
+            limitedEditionNumber: card.limitedEditionNumber, isCarried: card.isCarried, chestCode: chest.chestCode ?? "",
+          }))} />
         </section>
       ) : null}
     </main>

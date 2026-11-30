@@ -1,4 +1,5 @@
 "use client";
+import { STORY_REWARD_DESCRIPTION } from "@/lib/story-rewards";
 
 import { useEffect, useState } from "react";
 
@@ -281,6 +282,8 @@ maxLength={160}
 }
 
 export function GameRewardFields({
+  showLootChestOption = false,
+  initialGenerateLootChestCodes = false,
   initialConsumablesAwarded = "",
   initialMagicItemsAwarded = "",
   initialSpellbookAwarded = "",
@@ -292,6 +295,8 @@ export function GameRewardFields({
   legalConsumableOptions,
   legalMinorPropertyOptions,
 }: {
+  showLootChestOption?: boolean;
+  initialGenerateLootChestCodes?: boolean;
   initialConsumablesAwarded?: string;
   initialMagicItemsAwarded?: string;
   initialSpellbookAwarded?: string;
@@ -393,10 +398,17 @@ export function GameRewardFields({
           className="ggcon-table-divider"
           src="/divider4.png"
         />
-        <h2 style={{ margin: 0 }}>Legal reward selections</h2>
+        <h2 style={{ margin: 0 }}>{showLootChestOption ? "Story Reward Selections" : "Legal reward selections"}</h2>
+        {showLootChestOption ? (
+          <label className="checkbox-row" style={{ marginTop: "0.75rem" }}>
+            <input name="generateLootChestCodes" type="checkbox" defaultChecked={initialGenerateLootChestCodes} />
+            Generate Loot Chest Code for players when complete.
+          </label>
+        ) : null}
         <p className="muted" style={{ margin: "0.35rem 0 0" }}>
-          Pick rewards from the current legal lists. Any older or custom notes stay in
-          the additional notes boxes below.
+          {showLootChestOption
+            ? STORY_REWARD_DESCRIPTION
+            : "Pick rewards from the current legal lists. Any older or custom notes stay in the additional notes boxes below."}
         </p>
       </div>
 

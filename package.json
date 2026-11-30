@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "db:migrate:game-loot-chests": "tsx prisma/migrate-game-loot-chests.ts",
     "db:migrate:questing-nights": "tsx prisma/migrate-questing-nights.ts",
     "test:questing-nights": "tsx --test tests/questing-nights.test.ts",
     "dev": "next dev",

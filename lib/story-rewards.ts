@@ -1,0 +1,1 @@
+export const STORY_REWARD_DESCRIPTION = "Adventures can generate Loot Chest Codes for player rewards. Magic items written in the adventure can be used for the adventure however are turned in for 'evidence' unless otherwise specifically stated in the Adaptations Guide. Any older or custom notes stay in the additional notes boxes below.";

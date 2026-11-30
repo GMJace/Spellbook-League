@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { auth } from "@/auth";
 import { LocalizedEventTime } from "@/components/localized-event-time";
 import { QuestingNightAttendance } from "@/components/questing-night-attendance";
+import { QuestingNightRewards } from "@/components/questing-night-rewards";
 import { prisma } from "@/lib/prisma";
 import { findQuestingNight, QUESTING_SEATS } from "@/lib/questing-nights";
 import { getPublicQuestingNightSession, getQuestingNightPresentation } from "@/lib/questing-nights-server";
@@ -76,6 +77,7 @@ export default async function QuestingNightDetailPage({ params, searchParams }: 
         <h2 style={{ margin: 0 }}>Quest signup</h2>
         <QuestingNightAttendance session={session} viewerId={login?.user?.id} isPlayer={Boolean(player)} detailsPage />
       </section>
+      <QuestingNightRewards session={session} viewerId={login?.user?.id} isPlayer={Boolean(player)} />
     </main>
   );
 }

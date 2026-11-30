@@ -88,6 +88,7 @@ export default async function NewGamePage({ searchParams }: PageProps) {
           gameSummary: duplicatedGame.gameSummary,
           ticketPrice: duplicatedGame.ticketPrice,
           isGrimTidings: duplicatedGame.isGrimTidings,
+          generateLootChestCodes: duplicatedGame.generateLootChestCodes,
           grimTidingCost: String(duplicatedGame.grimTidingCost ?? 1),
           hasTicketAccessCode: false,
         datePlayed: "",

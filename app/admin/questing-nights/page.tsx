@@ -29,10 +29,10 @@ export default async function AdminQuestingNightsPage({ searchParams }: {
     try {
       const startsAt = questingNightStart(selectedNight, query.date);
       const saved = await prisma.questingNightSession.findUnique({ where: { night_date: { night: selectedNight, date: query.date } }, include: nightSessionInclude });
-      sessions = [saved ?? { ...questingNightDetailDefaults, id: null, night: selectedNight, date: query.date, startsAt, questTitle: "Quest to be announced", dmId: null, dm: null, tier: null, status: "SCHEDULED", signups: [] }];
+      sessions = [saved ?? { ...questingNightDetailDefaults, generateLootChestCodes: false, id: null, night: selectedNight, date: query.date, startsAt, questTitle: "Quest to be announced", dmId: null, dm: null, tier: null, status: "SCHEDULED", signups: [] }];
     } catch (error) { sessions = []; dateError = error instanceof Error ? error.message : "Choose a valid date."; }
   }
-  const details = await Promise.all(sessions.map(getQuestingNightPresentation));
+  const details = await Promise.all(sessions.map((session) => getQuestingNightPresentation(session)));
   return (
     <main className="page-shell stack admin-questing-nights-page">
       <AdminPageHeader title="Questing Nights" />
@@ -57,6 +57,7 @@ export default async function AdminQuestingNightsPage({ searchParams }: {
             initialValues={{
               questTitle: session.questTitle, adventureCode: details[index].adventureCode,
               dmId: session.dmId ?? "", tier: session.tier ?? "", status: session.status,
+              generateLootChestCodes: session.generateLootChestCodes,
               artworkMode: session.adventureImagePath == null ? "catalog" : session.adventureImagePath === "" ? "banner" : "custom",
               adventureImagePath: session.adventureImagePath?.startsWith("data:") ? "" : session.adventureImagePath ?? "",
               gameSummary: details[index].gameSummary, themes: details[index].themes.join("\n"),

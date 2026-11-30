@@ -203,6 +203,8 @@ model QuestingNightSession {
   dmId        String?
   tier        Tier?
   status      GameStatus           @default(SCHEDULED)
+  generateLootChestCodes Boolean    @default(false)
+  rewardGame  Game?
   createdAt   DateTime             @default(now())
   updatedAt   DateTime             @updatedAt
   dm          User?                @relation(fields: [dmId], references: [id], onDelete: SetNull)
@@ -496,6 +498,9 @@ model Game {
   ticketPrice          String            @default("Free")
   ticketAccessCodeHash String?
   isGrimTidings        Boolean           @default(false)
+  generateLootChestCodes Boolean         @default(true)
+  questingNightSessionId String?          @unique
+  questingNightSession QuestingNightSession? @relation(fields: [questingNightSessionId], references: [id], onDelete: SetNull)
   grimTidingCost       Int               @default(1)
   adventureImagePath   String?
   datePlayed           DateTime
@@ -534,6 +539,7 @@ model GameParticipant {
   logSessionNotes        String?
   chestCode              String?              @unique
   chestCodeRedeemedAt    DateTime?
+  chestTier              Tier?
   createdAt              DateTime             @default(now())
   game                   Game                 @relation(fields: [gameId], references: [id], onDelete: Cascade)
   character              Character?           @relation(fields: [characterId], references: [id], onDelete: SetNull)

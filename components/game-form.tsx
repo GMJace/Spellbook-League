@@ -39,6 +39,7 @@ export type GameFormInitialValues = {
   gameSummary: string;
   ticketPrice: string;
   isGrimTidings?: boolean;
+  generateLootChestCodes?: boolean;
   grimTidingCost?: string;
   hasTicketAccessCode?: boolean;
   datePlayed: string;
@@ -1050,6 +1051,8 @@ export function GameForm({
         </div>
       </div>
       <GameRewardFields
+        showLootChestOption={!eventMode}
+        initialGenerateLootChestCodes={initialValues?.generateLootChestCodes ?? false}
         initialConsumablesAwarded={consumablesAwardedValue}
         initialMagicItemsAwarded={magicItemsAwardedValue}
         initialSpellbookAwarded={spellbookAwardedValue}

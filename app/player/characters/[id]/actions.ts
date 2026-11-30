@@ -14,7 +14,7 @@ import { requireRole, requireUser } from "@/lib/auth";
 import { isAdminEmail } from "@/lib/admin-access";
 import { isDndBeyondLink } from "@/lib/dnd-beyond-character-import";
 import { syncDndBeyondCharacter } from "@/lib/dnd-beyond-character-sync";
-import { generateChestCode } from "@/lib/loot-chest";
+import { approveCompletedGameLog } from "@/lib/game-log-approval";
 import {
   getLeagueLegalBlessingOptions,
   getLeagueLegalBoonOptions,
@@ -585,20 +585,13 @@ export async function approvePendingGameLog(
     redirect(`/player/characters/${characterId}?error=review-invalid`);
   }
 
-  await prisma.gameParticipant.update({
-    where: { id: participant.id },
-    data: {
-      logStatus: "APPROVED",
-      approvedAt: new Date(),
-      chestCode: participant.chestCode ?? generateChestCode(),
-      logDowntimeDaysAwarded: parsed.data.downtimeDaysAwarded,
-      logRewardsSummary: parsed.data.rewardsSummary,
-      logMagicItemsAwarded: parsed.data.magicItemsAwarded || "",
-      logConsumablesAwarded: parsed.data.consumablesAwarded || "",
-      logSpellbookAwarded: parsed.data.spellbookAwarded || "",
-      logSessionNotes: parsed.data.sessionNotes || "",
-    },
+  const approvedGameId = await approveCompletedGameLog({
+    userId: user.id,
+    characterId,
+    participantId,
+    log: parsed.data,
   });
+  if (!approvedGameId) redirect(`/player/characters/${characterId}?error=review-missing`);
 
   await rebuildTidingAwards();
 

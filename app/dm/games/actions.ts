@@ -9,6 +9,7 @@ import { auth } from "@/auth";
 import { createNotifications } from "@/lib/notifications";
 import { requireRole } from "@/lib/auth";
 import { getParticipantCharacterLabel } from "@/lib/game-participants";
+import { syncDmGameParticipants } from "@/lib/dm-game-participants";
 import {
   buildStoredGameRewardStrings,
   hasStructuredGameRewardSelectionFields,
@@ -360,6 +361,7 @@ async function parseGameForm(formData: FormData, originalGameDate?: Date) {
     gameSummary: String(formData.get("gameSummary") ?? ""),
     ticketPrice: String(formData.get("ticketPrice") ?? "Free"),
     isGrimTidings: formData.get("isGrimTidings") === "on",
+    generateLootChestCodes: formData.get("generateLootChestCodes") === "on",
     grimTidingCost: String(formData.get("grimTidingCost") ?? "1"),
     ticketAccessCode: String(formData.get("ticketAccessCode") ?? ""),
     datePlayed: String(formData.get("datePlayed") ?? ""),
@@ -574,6 +576,7 @@ export async function createGame(formData: FormData) {
         gameSummary: parsed.data.gameSummary,
         ticketPrice: parsed.data.ticketPrice,
         isGrimTidings: parsed.data.isGrimTidings,
+        generateLootChestCodes: parsed.data.generateLootChestCodes,
         grimTidingCost: parsed.data.grimTidingCost,
         ticketAccessCodeHash,
         adventureImagePath,
@@ -851,6 +854,7 @@ export async function updateGame(formData: FormData) {
         gameSummary: parsed.data.gameSummary,
         ticketPrice: parsed.data.ticketPrice,
         isGrimTidings: parsed.data.isGrimTidings,
+        generateLootChestCodes: parsed.data.generateLootChestCodes,
         grimTidingCost: parsed.data.grimTidingCost,
         ticketAccessCodeHash,
         adventureImagePath,
@@ -869,22 +873,13 @@ export async function updateGame(formData: FormData) {
       },
     });
 
-    await tx.gameParticipant.deleteMany({
-      where: {
-        gameId: game.id,
-      },
-    });
-
-    if (parsed.data.participants.length) {
-      await tx.gameParticipant.createMany({
-        data: parsed.data.participants.map((participant) => ({
-          gameId: game.id,
-          characterId: participant.characterId,
-          userId: participant.userId,
-          ...participantLogData,
-        })),
+    if (game.questingNightSessionId) {
+      await tx.questingNightSession.update({
+        where: { id: game.questingNightSessionId },
+        data: { generateLootChestCodes: parsed.data.generateLootChestCodes, status: parsed.data.status, tier: parsed.data.tier },
       });
     }
+    await syncDmGameParticipants(tx, game.id, parsed.data.participants, participantLogData);
 
     if (!parsed.data.isGrimTidings) {
       await tx.tidingSpend.updateMany({

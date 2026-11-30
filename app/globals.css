@@ -6697,6 +6697,16 @@ body .dm-service-page :is(.ledger-panel, .list-card, .panel, .metric) {
   box-shadow: var(--shadow) !important;
 }
 
+body .dm-game-detail-page :is(.list-card, .table-wrap) {
+  border: 5px solid var(--comic-ink);
+  min-width: 0;
+  max-width: 100%;
+}
+
+body .dm-game-detail-page .stack {
+  min-width: 0;
+}
+
 body .dm-service-page .dm-service-award-group h3 {
   color: var(--comic-ink) !important;
   text-shadow: none !important;

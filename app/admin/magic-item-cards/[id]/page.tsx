@@ -92,6 +92,7 @@ export default async function AdminMagicItemCardDetailPage({
     awarded: "Card awarded.",
     created: "Catalog card created.",
     "duplicate-code": "That chest code has already awarded this card.",
+    "rarity-limit": "This card exceeds the chest code's adventure-tier rarity limit.",
     "duplicate-name": "Another catalog card already uses that item name.",
     "image-invalid": "Card images must be JPG, PNG, or WEBP files no larger than 10 MB each.",
     "images-required": "Choose or upload both a front image and a back image.",

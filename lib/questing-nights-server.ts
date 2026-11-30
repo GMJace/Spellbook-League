@@ -1,14 +1,15 @@
 import { randomUUID } from "node:crypto";
-import type { Tier, GameStatus } from "@prisma/client";
+import type { Tier, GameStatus, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { normalizeAdventureLookupValue } from "@/lib/adventure-catalog";
 import { parseStoredGameSummary } from "@/lib/game-summary";
-import { findQuestingNight, hasQuestingNightTitle, nextQuestingDates, questingNightDetailDefaults, questingNightDetailsHref, questingNightStart, questingNights } from "@/lib/questing-nights";
+import { createNotifications } from "@/lib/notifications";
+import { findQuestingNight, hasQuestingNightTitle, nextQuestingDates, questingNightDetailDefaults, questingNightDetailsHref, questingNightStart, questingNights, QUESTING_SEATS } from "@/lib/questing-nights";
 
 type QuestDetails = { [Key in keyof typeof questingNightDetailDefaults]?: string | null };
 
-export async function getQuestingNightPresentation(session: QuestDetails & { night: string; questTitle: string; tier: Tier | null }) {
-  const matches = await prisma.adventureCatalog.findMany({
+export async function getQuestingNightPresentation(session: QuestDetails & { night: string; questTitle: string; tier: Tier | null }, db: Prisma.TransactionClient | typeof prisma = prisma) {
+  const matches = await db.adventureCatalog.findMany({
     where: { isActive: true, lookupTitle: normalizeAdventureLookupValue(session.questTitle), ...(session.tier ? { tier: session.tier } : {}) },
     select: { adventureCode: true, adventureImagePath: true, gameSummary: true, duration: true, sourceSheet: true },
     take: 2,
@@ -67,6 +68,7 @@ export async function getUpcomingNightSessions(night: string, now = new Date()) 
   const saved = await prisma.questingNightSession.findMany({ where: { night, date: { in: dates } }, include: nightSessionInclude });
   return dates.map((date) => saved.find((session) => session.date === date) ?? {
     ...questingNightDetailDefaults,
+    generateLootChestCodes: false,
     id: null, night, date, startsAt: questingNightStart(night, date), questTitle: "Quest to be announced",
     dmId: null, dm: null, tier: null, status: "SCHEDULED" as const, signups: [],
   });
@@ -110,16 +112,36 @@ export async function leaveQuestingNight(night: string, date: string, userId: st
   await prisma.questingNightSignup.deleteMany({ where: { sessionId: session.id, userId } });
 }
 
-export async function editQuestingNight(input: QuestDetails & { night: string; date: string; questTitle: string; dmId: string | null; tier: Tier | null; status: GameStatus }) {
+export async function editQuestingNight(input: QuestDetails & { night: string; date: string; questTitle: string; dmId: string | null; tier: Tier | null; status: GameStatus; generateLootChestCodes?: boolean }) {
   const startsAt = questingNightStart(input.night, input.date);
   if (!input.questTitle.trim() || input.questTitle.length > 200) throw new Error("Enter a quest title of up to 200 characters.");
   if (input.dmId && !await prisma.userRole.findUnique({ where: { userId_role: { userId: input.dmId, role: "DM" } } })) {
     throw new Error("Choose a registered DM.");
   }
   const { night, date, ...values } = input;
-  return prisma.questingNightSession.upsert({
-    where: { night_date: { night: input.night, date: input.date } },
-    create: { ...input, questTitle: input.questTitle.trim(), startsAt },
-    update: { ...values, questTitle: input.questTitle.trim() },
+  return prisma.$transaction(async (tx) => {
+    const previous = await tx.questingNightSession.findUnique({ where: { night_date: { night, date } }, select: { status: true, generateLootChestCodes: true } });
+    const session = await tx.questingNightSession.upsert({
+      where: { night_date: { night: input.night, date: input.date } },
+      create: { ...input, questTitle: input.questTitle.trim(), startsAt },
+      update: { ...values, questTitle: input.questTitle.trim() },
+    });
+    if (session.status === "COMPLETED" && session.generateLootChestCodes && (!session.dmId || !session.tier)) {
+      throw new Error("Choose a DM and adventure tier before completing a quest with loot chest rewards.");
+    }
+    await tx.game.updateMany({
+      where: { questingNightSessionId: session.id },
+      data: { status: session.status, generateLootChestCodes: session.generateLootChestCodes, ...(session.tier ? { tier: session.tier } : {}) },
+    });
+    if (session.status === "COMPLETED" && session.generateLootChestCodes && (previous?.status !== "COMPLETED" || !previous.generateLootChestCodes)) {
+      const seats = await tx.questingNightSignup.findMany({ where: { sessionId: session.id }, orderBy: { id: "asc" }, take: QUESTING_SEATS });
+      await createNotifications(tx, seats.map((seat) => ({
+        userId: seat.userId, type: "GAME_LOGGED" as const,
+        title: `Completed quest: ${session.questTitle}`,
+        body: "Accept this completed quest into one of your character logs to receive your Loot Chest Code.",
+        actionLabel: "Accept completed quest", actionHref: questingNightDetailsHref(night, date),
+      })));
+    }
+    return session;
   });
 }
