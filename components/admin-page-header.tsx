@@ -5,6 +5,7 @@ import { isAdminEmail } from "@/lib/admin-access";
 import { requireUser } from "@/lib/auth";
 
 const adminNavigationLinks = [
+  { href: "/admin/questing-nights", label: "Questing Nights", roles: ["ADMIN"] },
   {
     href: "/admin/users",
     label: "Admin directory",

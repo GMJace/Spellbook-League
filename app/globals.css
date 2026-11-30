@@ -6753,6 +6753,53 @@ body .player-dashboard-quests-section {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1.25rem;
 }
+
+.homepage-questing-nights-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+.homepage-questing-nights-grid > article {
+  min-width: 0;
+  align-content: start;
+  overflow-wrap: anywhere;
+}
+body .list-card.homepage-questing-night-card {
+  position: relative;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0;
+  overflow: hidden;
+  background: var(--comic-paper) !important;
+}
+.homepage-questing-night-card .questing-night-banner-signup {
+  position: absolute;
+  top: 65%;
+  left: 13%;
+  transform: translate(-50%, -50%);
+  width: 22%;
+  max-width: 13rem;
+  min-height: 32px;
+  padding: clamp(0.2rem, 1vw, 0.75rem);
+  font-size: clamp(0.65rem, 1.6vw, 1.15rem);
+  text-align: center;
+  line-height: 1.15;
+}
+.questing-banner-friday .questing-night-banner-signup { left: 86%; }
+.questing-banner-saturday .questing-night-banner-signup { top: 50%; }
+.questing-night-page-banner { display: block; width: 100%; height: auto; background: var(--comic-paper); }
+.questing-night-session-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+.questing-night-session-card { min-width: 0; align-content: start; overflow-wrap: anywhere; }
+.questing-night-session-card ol { padding-left: 1.5rem; }
+.questing-night-admin-attendance li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+@media (max-width: 860px) {
+  .questing-night-session-grid { grid-template-columns: minmax(0, 1fr); }
+}
+.homepage-questing-night-card > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
 .hire-dm-adventure-grid > article {
   min-width: 0;
   overflow-wrap: anywhere;

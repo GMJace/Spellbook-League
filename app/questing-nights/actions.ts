@@ -1,0 +1,30 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { requireRole } from "@/lib/auth";
+import { findQuestingNight, QUESTING_SEATS } from "@/lib/questing-nights";
+import { joinQuestingNight, leaveQuestingNight } from "@/lib/questing-nights-server";
+
+export async function updateNightSignup(form: FormData) {
+  const user = await requireRole("PLAYER");
+  const night = String(form.get("night") ?? "");
+  const date = String(form.get("date") ?? "");
+  if (!findQuestingNight(night)) throw new Error("Unknown questing night.");
+  let message: string;
+  try {
+    if (form.get("intent") === "leave") {
+      await leaveQuestingNight(night, date, user.id);
+      message = "Your signup has been removed. The next waitlisted player takes any available seat.";
+    } else {
+      const queue = await joinQuestingNight(night, date, user.id);
+      const position = queue.findIndex((signup) => signup.userId === user.id);
+      message = position < QUESTING_SEATS ? "You're signed up! Your seat is confirmed." : `You're on the waitlist at position ${position - QUESTING_SEATS + 1}.`;
+    }
+  } catch (error) {
+    message = error instanceof Error ? error.message : "Unable to update signup. Please try again.";
+  }
+  revalidatePath(`/questing-nights/${night}`);
+  revalidatePath("/admin/questing-nights");
+  redirect(`/questing-nights/${night}?message=${encodeURIComponent(message)}#${date}`);
+}

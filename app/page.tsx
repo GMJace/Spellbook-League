@@ -137,7 +137,7 @@ export default async function HomePage({ searchParams }: {
 
       <section className="card ledger-panel stack homepage-encounters">
         <div className="stack" style={{ gap: "0.6rem" }}>
-          <h2 style={{ margin: 0 }}>Organized Play</h2>
+          <h2 style={{ margin: 0 }}>Online Organized Play</h2>
         </div>
 
         <div className="homepage-encounters-grid">
@@ -225,6 +225,22 @@ export default async function HomePage({ searchParams }: {
       <img alt="" className="homepage-community-divider" src="/divider4.png" />
 
       <HomepageQuestboard quests={openQuests} />
+
+      <section className="card ledger-panel stack homepage-questing-nights" aria-labelledby="questing-nights-heading">
+        <h2 id="questing-nights-heading" style={{ margin: 0 }}>Questing Nights</h2>
+        <div className="homepage-questing-nights-grid">
+          {[
+            { title: "1SHOT Wednesdays", image: "banner-Wednesday.png", night: "wednesday" },
+            { title: "Beginner Friendly Fridays", image: "banner-Friday.png", night: "friday" },
+            { title: "Saturday Night Quests", image: "banner-Saturday.png", night: "saturday" },
+          ].map(({ title, image, night }) => (
+            <article className={`list-card homepage-questing-night-card questing-banner-${night}`} key={title} aria-label={title}>
+              <img src={`/${encodeURIComponent(image)}`} alt={title} width="2172" height="724" loading="lazy" />
+              <Link className="button questing-night-banner-signup" href={`/questing-nights/${night}`} aria-label={`Sign Up Now for ${title}`}>Sign Up Now</Link>
+            </article>
+          ))}
+        </div>
+      </section>
 
       <div className="homepage-character-intro homepage-character-intro-left">
         <img

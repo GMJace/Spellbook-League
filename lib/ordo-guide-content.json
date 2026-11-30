@@ -5,11 +5,15 @@
     "blocks": [
       {
         "type": "paragraph",
-        "text": "Where the ropes of balance fray and the wounds of chaos fester—where fiendish contracts twist the natural order and forgotten pacts awaken ancient entities to claim old debts—the City of Sigil’s most secretive faction answers the call."
+        "text": "Where the ropes of balance fray and the wounds of chaos fester, you'll find the Agents of the ORDO defending stability. Where fiendish contracts start to twist the natural order or the Divine influence begins to show sign of fanaticism—the multiverse’s most secretive faction answers the call."
       },
       {
         "type": "paragraph",
-        "text": "An elite guild of adventurers: operatives dispatched across the planes to correct disturbances too delicate for armies and too dangerous for scholars. You are members of this guild. This is one such mission."
+        "text": "The ORDO is an elite guild of adventurers: operatives dispatched across the planes to correct disturbances too delicate for armies and too dangerous for the masses."
+      },
+      {
+        "type": "paragraph",
+        "text": "You are members of this guild. This is one such quest."
       }
     ]
   },
