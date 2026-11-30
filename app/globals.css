@@ -3591,8 +3591,10 @@ th {
   border: none;
 }
 
-.specialty-pill {
+.pill.specialty-pill {
   border: none;
+  background: var(--surface);
+  color: var(--text);
 }
 
 .ledger-link {

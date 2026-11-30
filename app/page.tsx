@@ -247,6 +247,8 @@ export default async function HomePage({ searchParams }: {
         </div>
       </section>
 
+      <img alt="" className="homepage-community-divider" src="/divider4.png" />
+
       <div className="homepage-character-intro homepage-character-intro-left">
         <img
           alt=""

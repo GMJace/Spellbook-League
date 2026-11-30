@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { HireDmEmailForm } from "@/components/hire-dm-email-form";
-import { RainbowSpellbook } from "@/components/rainbow-spellbook";
+import { HireDmRequestForm } from "@/components/hire-dm-request-form";
 import { getProDmRosterEntry } from "@/lib/pro-dm-roster";
 import { prisma } from "@/lib/prisma";
 
@@ -34,7 +33,6 @@ export default async function HireDmContactPage({ params }: PageProps) {
     select: {
       id: true,
       name: true,
-      email: true,
     },
   });
 
@@ -51,8 +49,9 @@ export default async function HireDmContactPage({ params }: PageProps) {
               <p className="eyebrow">Hire a professional DM</p>
               <h1 style={{ margin: "0.35rem 0 0" }}>Hire {dm.name}</h1>
               <p className="muted" style={{ margin: "0.5rem 0 0", maxWidth: "62ch" }}>
-                Fill out the table contact details below and we&apos;ll open an email draft to
-                both <RainbowSpellbook /> and {dm.name}.
+                Enter your Discord handle to send a notification to the DM.
+                <br />
+                They will contact you in Discord ASAP.
               </p>
             </div>
 
@@ -67,7 +66,7 @@ export default async function HireDmContactPage({ params }: PageProps) {
           </div>
         </div>
 
-        <HireDmEmailForm dmEmail={dm.email} dmName={dm.name} />
+        <HireDmRequestForm dmId={dm.id} />
       </section>
     </main>
   );
