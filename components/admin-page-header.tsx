@@ -81,7 +81,9 @@ async function getVisibleAdminNavigationLinks() {
       (link.roles as readonly AdminNavigationRole[]).some((role) => currentUserRoles.has(role))
   );
 
-  return [...visibleLinks, { href: "/", label: "Back home" }];
+  return [...visibleLinks, { href: "/", label: "Back home" }].sort((a, b) =>
+    a.label.localeCompare(b.label, "en", { sensitivity: "base" })
+  );
 }
 
 export async function AdminPageHeader({

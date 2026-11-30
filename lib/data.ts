@@ -1,5 +1,16 @@
 import { prisma } from "@/lib/prisma";
 
+export async function getRecentLootChestCards() {
+  return prisma.magicItemCard.findMany({
+    where: {
+      gameParticipant: { is: { chestCode: { not: null }, chestCodeRedeemedAt: { not: null } } },
+    },
+    select: { id: true, itemName: true, frontImagePath: true, rarity: true },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    take: 6,
+  });
+}
+
 export async function getHomepageData() {
   const handbooks = await prisma.handbook.findMany({
     orderBy: { sortOrder: "asc" },

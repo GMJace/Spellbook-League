@@ -38,6 +38,7 @@ export async function manageQuestingNight(form: FormData) {
   }
   if (findQuestingNight(night)) revalidatePath(`/questing-nights/${night}`);
   revalidatePath("/admin/questing-nights");
+  revalidatePath("/");
   const query = new URLSearchParams({ message });
   if (findQuestingNight(night) && /^\d{4}-\d{2}-\d{2}$/.test(date)) { query.set("night", night); query.set("date", date); }
   redirect(`/admin/questing-nights?${query}`);

@@ -1,3 +1,4 @@
+import { formatZonedDate } from "@/lib/alberta-time";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -17,13 +18,14 @@ type PageProps = {
 };
 
 function formatDateTime(value: Date) {
-  return new Intl.DateTimeFormat("en-CA", {
+  return formatZonedDate(value, {
     year: "numeric",
     month: "short",
     day: "numeric",
     hour: "numeric",
     minute: "2-digit",
-  }).format(value);
+    timeZone: "America/Edmonton",
+  }, "en-CA");
 }
 
 export default async function AdminUserProfilePage({ params, searchParams }: PageProps) {

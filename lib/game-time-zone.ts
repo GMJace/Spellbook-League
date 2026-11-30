@@ -13,6 +13,19 @@ export function formatGameDateInZone(instant: string, timeZone: string) {
   return wallTime(new Date(instant), timeZone);
 }
 
+export function parseZonedDateTimeInput(value: string, timeZone: string) {
+  const input = value.trim();
+  if (!input) return null;
+  try {
+    const parsed = /(?:Z|[+-]\d{2}:\d{2})$/i.test(input)
+      ? new Date(input)
+      : new Date(gameDateToUtc(input, timeZone));
+    return Number.isNaN(parsed.getTime()) ? null : parsed;
+  } catch {
+    return null;
+  }
+}
+
 export function gameDateToUtc(local: string, timeZone: string, originalInstant?: string) {
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(local)) throw new Error("Choose a valid game date and time.");
   const target = Date.parse(`${local}:00Z`);

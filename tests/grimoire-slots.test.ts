@@ -60,8 +60,20 @@ test("invalid calendar dates, times, and capacities are rejected", () => {
 });
 
 test("nonexistent daylight-saving times are rejected", () => {
-  const form = schedule([{ date: "2027-03-14", time: "02:30" }]);
-  assert.match(buildCustomGrimoireEventSlots(form).errors.join(" "), /daylight saving/);
+  const form = schedule([{ date: "2026-03-08", time: "02:30" }]);
+  form.set("date", "2026-03-01");
+  assert.match(buildCustomGrimoireEventSlots(form).errors.join(" "), /clock change/);
+});
+
+test("Grimoire dates, times, and labels follow permanent Alberta time", () => {
+  const form = schedule([{ date: "2027-01-08", time: "19:00" }, { date: "2027-03-14", time: "02:30" }]);
+  const result = buildCustomGrimoireEventSlots(form);
+  assert.deepEqual(result.errors, []);
+  assert.equal(result.slots[0].startAt.toISOString(), "2027-01-09T01:00:00.000Z");
+  assert.equal(formatGrimoireEventTimeInput(result.slots[0].startAt), "19:00");
+  assert.match(result.slots[0].label, /7:00/);
+  assert.equal(result.slots[1].startAt.toISOString(), "2027-03-14T08:30:00.000Z");
+  assert.equal(getGrimoireEventStartDate("2027-01-08")?.toISOString(), "2027-01-08T06:00:00.000Z");
 });
 
 test("optional three-day template can begin on any weekday", () => {

@@ -7,3 +7,12 @@ export function effectiveTimeZone(timeZone: string, instant: Date) {
     ? "Etc/GMT+6"
     : timeZone;
 }
+
+export function formatZonedDate(date: Date, options: Intl.DateTimeFormatOptions, locale = "en-US") {
+  const requestedZone = options.timeZone ?? new Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const timeZone = effectiveTimeZone(requestedZone, date);
+  const formatter = new Intl.DateTimeFormat(locale, { ...options, timeZone });
+  return formatter.formatToParts(date).map((part) =>
+    part.type === "timeZoneName" && timeZone !== requestedZone ? "ABT" : part.value
+  ).join("");
+}

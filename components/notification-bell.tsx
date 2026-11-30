@@ -1,5 +1,6 @@
 "use client";
 
+import { formatZonedDate } from "@/lib/alberta-time";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -15,12 +16,12 @@ function formatNotificationTimestamp(value: string) {
     return value;
   }
 
-  return new Intl.DateTimeFormat("en-CA", {
+  return formatZonedDate(date, {
     month: "short",
     day: "numeric",
     hour: "numeric",
     minute: "2-digit",
-  }).format(date);
+  }, "en-CA");
 }
 
 export function NotificationBell({

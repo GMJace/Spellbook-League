@@ -1,5 +1,6 @@
 "use client";
 
+import { formatZonedDate } from "@/lib/alberta-time";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -566,11 +567,11 @@ export function LeagueCartBuilder({
                 {currentPatronAccessEndsAt ? (
                   <span className="muted ggcon-meta-note">
                     Current Patron access through{" "}
-                    {new Intl.DateTimeFormat("en-CA", {
+                    {formatZonedDate(new Date(currentPatronAccessEndsAt), {
                       year: "numeric",
                       month: "short",
                       day: "numeric",
-                    }).format(new Date(currentPatronAccessEndsAt))}
+                    }, "en-CA")}
                     . Purchasing again extends your access.
                   </span>
                 ) : null}

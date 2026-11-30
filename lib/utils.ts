@@ -1,10 +1,12 @@
+import { formatZonedDate } from "@/lib/alberta-time";
+
 type GameStatus = "SCHEDULED" | "COMPLETED" | "CANCELLED";
 export type Tier = "TIER_1" | "TIER_2" | "TIER_3" | "TIER_4";
 
 export function formatDate(value: Date | string) {
   const date = typeof value === "string" ? new Date(value) : value;
 
-  return date.toLocaleDateString(undefined, {
+  return formatZonedDate(date, {
     year: "numeric",
     month: "short",
     day: "numeric",
@@ -14,12 +16,14 @@ export function formatDate(value: Date | string) {
 export function formatDateTime(value: Date | string) {
   const date = typeof value === "string" ? new Date(value) : value;
 
-  return date.toLocaleString(undefined, {
+  return formatZonedDate(date, {
     year: "numeric",
     month: "short",
     day: "numeric",
     hour: "numeric",
     minute: "2-digit",
+    timeZone: "America/Edmonton",
+    timeZoneName: "short",
   });
 }
 

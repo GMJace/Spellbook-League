@@ -1,3 +1,4 @@
+import { formatZonedDate } from "@/lib/alberta-time";
 import Link from "next/link";
 import { cookies } from "next/headers";
 
@@ -220,12 +221,12 @@ export default async function GrimoireGatheringPage({
         ) : (
           <div className="empty">
             Game listings open to Tome Key Badge holders on{" "}
-            {new Intl.DateTimeFormat("en-US", {
+            {formatZonedDate(new Date(gameAccess.tomeKeyOpensAt), {
               dateStyle: "medium",
               timeStyle: "short",
               timeZone: "America/Edmonton",
-            }).format(new Date(gameAccess.tomeKeyOpensAt))}{" "}
-            Mountain, then to the public 48 hours later.
+            }, "en-US")}{" "}
+            Alberta time, then to the public 48 hours later.
           </div>
         )}
       </section>

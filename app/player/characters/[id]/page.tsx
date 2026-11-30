@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { formatZonedDate } from "@/lib/alberta-time";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
@@ -150,11 +151,11 @@ function getMagicItemDetailLines(item: {
 }
 
 function formatDate(date: Date) {
-  return new Intl.DateTimeFormat("en-CA", {
+  return formatZonedDate(date, {
     year: "numeric",
     month: "short",
     day: "numeric",
-  }).format(date);
+  }, "en-CA");
 }
 
 function getGameDmName(game: { dm?: { name: string } | null; dmName?: string | null }) {

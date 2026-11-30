@@ -4,6 +4,7 @@ import { CheckoutType, TicketSaleSourceType } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { parseZonedDateTimeInput } from "@/lib/game-time-zone";
 
 import { requireAdminUser, requireTicketSalesAdminUser } from "@/lib/admin";
 import {
@@ -479,13 +480,7 @@ export async function createAdminGrimTidingsGame(formData: FormData) {
 }
 
 function parseOptionalDate(value: string) {
-  if (!value.trim()) {
-    return null;
-  }
-
-  const parsed = new Date(value);
-
-  return Number.isNaN(parsed.getTime()) ? null : parsed;
+  return parseZonedDateTimeInput(value, "America/Edmonton");
 }
 
 function parseRequiredDateInput(value: string) {

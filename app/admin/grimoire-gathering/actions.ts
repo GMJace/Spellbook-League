@@ -1,5 +1,6 @@
 "use server";
 
+import { formatZonedDate } from "@/lib/alberta-time";
 import { Prisma } from "@prisma/client";
 import { mkdir, writeFile } from "node:fs/promises";
 import { revalidatePath } from "next/cache";
@@ -143,7 +144,7 @@ function buildGrimoireEventIdFromTitle(value: string) {
 }
 
 function formatGrimoireSlotDateTime(value: Date) {
-  return new Intl.DateTimeFormat("en-US", {
+  return formatZonedDate(value, {
     weekday: "short",
     month: "short",
     day: "numeric",
@@ -151,7 +152,7 @@ function formatGrimoireSlotDateTime(value: Date) {
     minute: "2-digit",
     timeZone: "America/Edmonton",
     timeZoneName: "short",
-  }).format(value);
+  }, "en-US");
 }
 
 function revalidateGrimoirePaths({

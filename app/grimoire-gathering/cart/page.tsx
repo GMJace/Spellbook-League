@@ -1,3 +1,4 @@
+import { formatZonedDate } from "@/lib/alberta-time";
 import { auth } from "@/auth";
 import { GrimoireCartBuilder } from "@/components/grimoire-cart-builder";
 import {
@@ -101,12 +102,12 @@ export default async function GrimoireCartPage({ searchParams }: PageProps) {
             <h1 style={{ margin: 0 }}>Tome Key early access</h1>
             <p className="muted ggcon-meta-note" style={{ margin: 0 }}>
               Game tickets open to Tome Key Badge holders on{" "}
-              {new Intl.DateTimeFormat("en-US", {
+              {formatZonedDate(new Date(gameAccess.tomeKeyOpensAt), {
                 dateStyle: "medium",
                 timeStyle: "short",
                 timeZone: "America/Edmonton",
-              }).format(new Date(gameAccess.tomeKeyOpensAt))}{" "}
-              Mountain, then to the public 48 hours later. You can still buy badges now.
+              }, "en-US")}{" "}
+              Alberta time, then to the public 48 hours later. You can still buy badges now.
             </p>
           </section>
         ) : null}

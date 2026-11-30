@@ -11,10 +11,11 @@ import { HomepageSigilArt } from "@/components/homepage-sigil-art";
 import { HomepageWizardArt } from "@/components/homepage-wizard-art";
 import { RainbowSpellbook } from "@/components/rainbow-spellbook";
 import { SpellbookMonthlyForm } from "@/components/spellbook-monthly-form";
-import { getHomepageData } from "@/lib/data";
+import { getHomepageData, getRecentLootChestCards } from "@/lib/data";
 import { QuestsGuidesSection } from "@/components/quests-guides-section";
 import { LoreGuidesSection } from "@/components/lore-guides-section";
 import { questboardExamples } from "@/lib/questboard-preview";
+import { getQuestingNightNotices } from "@/lib/questing-nights-server";
 
 function HomepageCommunityCallout({
   id,
@@ -47,17 +48,21 @@ export default async function HomePage({ searchParams }: {
   const discordIframeProps = {
     allowtransparency: "true",
   } as { allowtransparency: string };
-  const { playerRoster, dmRoster, openLeagueGames } = await getHomepageData();
+  const [{ playerRoster, dmRoster, openLeagueGames }, recentMagicCards, questingNightNotices] = await Promise.all([
+    getHomepageData(), getRecentLootChestCards(), getQuestingNightNotices(),
+  ]);
   const previewQuestboard =
     process.env.NODE_ENV === "development" && (await searchParams).questboard === "preview";
   const openQuests = previewQuestboard
     ? questboardExamples.map((quest) => ({ ...quest, href: `/league/games/preview/${quest.slug}` }))
-    : openLeagueGames.map((game) => ({
+    : [...openLeagueGames.map((game) => ({
         href: `/league/games/${game.id}`,
         title: game.title,
         gm: game.dm?.name ?? game.dmName ?? "SPELLBOOK DM",
         dateTime: game.datePlayed.toISOString(),
-      }));
+      })), ...questingNightNotices].sort((a, b) =>
+        Date.parse(a.dateTime) - Date.parse(b.dateTime) || a.title.localeCompare(b.title)
+      );
   const magicHeadline = [
     ["W", "#FF0000"],
     ["H", "#FF8C00"],
@@ -298,6 +303,23 @@ export default async function HomePage({ searchParams }: {
 
         <img alt="" className="homepage-roster-divider" src="/divider4.png" />
       </div>
+
+      <section className="card ledger-panel stack" aria-labelledby="recent-magic-item-cards-heading">
+        <h2 id="recent-magic-item-cards-heading" style={{ margin: 0 }}>Recent Magic Item Cards</h2>
+        {recentMagicCards.length ? (
+          <div className="homepage-recent-magic-cards-grid">
+            {recentMagicCards.map((card) => (
+              <article className="list-card stack homepage-recent-magic-card" key={card.id}>
+                <div className="homepage-recent-magic-card-art">
+                  <img src={card.frontImagePath} alt={`${card.itemName} magic item card`} loading="lazy" />
+                </div>
+                <h3 style={{ margin: 0 }}>{card.itemName}</h3>
+                {card.rarity ? <p className="muted" style={{ margin: 0 }}>{card.rarity}</p> : null}
+              </article>
+            ))}
+          </div>
+        ) : <p className="muted" style={{ margin: 0 }}>No magic item cards have been pulled from loot chests yet.</p>}
+      </section>
 
       <img alt="" className="homepage-community-divider" src="/divider4.png" />
 

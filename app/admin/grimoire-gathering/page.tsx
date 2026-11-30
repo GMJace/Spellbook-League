@@ -1,3 +1,4 @@
+import { formatZonedDate } from "@/lib/alberta-time";
 import Link from "next/link";
 
 import { ConfirmSubmitButton } from "@/components/confirm-submit-button";
@@ -30,13 +31,14 @@ function formatDateTime(date: Date | null) {
     return "Not reviewed yet";
   }
 
-  return new Intl.DateTimeFormat("en-CA", {
+  return formatZonedDate(date, {
     year: "numeric",
     month: "short",
     day: "numeric",
     hour: "numeric",
     minute: "2-digit",
-  }).format(date);
+    timeZone: "America/Edmonton",
+  }, "en-CA");
 }
 
 function parseStringArray(value: string) {

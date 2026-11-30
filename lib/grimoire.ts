@@ -96,7 +96,7 @@ export const seasonSchedule: SeasonEvent[] = [
     id: "ggcon-2026-11",
     label: "November",
     subtitle: "Legends Rising",
-    date: "2026-11-14T18:00:00-07:00",
+    date: "2026-11-14T18:00:00-06:00",
     displayDate: "November 14, 2026",
     theme: "Legends Rising",
     themeDetails: [
@@ -113,7 +113,7 @@ export const seasonSchedule: SeasonEvent[] = [
     id: "ggcon-2027-01",
     label: "January",
     subtitle: "Winter Reckoning",
-    date: "2027-01-16T18:00:00-07:00",
+    date: "2027-01-16T18:00:00-06:00",
     displayDate: "January 16, 2027",
     theme: "Winter Reckoning",
     themeDetails: [
@@ -130,7 +130,7 @@ export const seasonSchedule: SeasonEvent[] = [
     id: "ggcon-2027-02",
     label: "February",
     subtitle: "Fireside Expeditions",
-    date: "2027-02-20T18:00:00-07:00",
+    date: "2027-02-20T18:00:00-06:00",
     displayDate: "February 20, 2027",
     theme: "Fireside Expeditions",
     themeDetails: [

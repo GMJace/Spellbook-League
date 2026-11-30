@@ -1,3 +1,4 @@
+import { formatZonedDate } from "@/lib/alberta-time";
 import Link from "next/link";
 
 import {
@@ -15,13 +16,14 @@ import {
 import { getSpellbookMonthlySubscribers } from "@/lib/spellbook-monthly";
 
 function formatDateTime(date: Date) {
-  return new Intl.DateTimeFormat("en-CA", {
+  return formatZonedDate(date, {
     year: "numeric",
     month: "short",
     day: "numeric",
     hour: "numeric",
     minute: "2-digit",
-  }).format(date);
+    timeZone: "America/Edmonton",
+  }, "en-CA");
 }
 
 export default async function AdminSpellbookMonthlyPage({

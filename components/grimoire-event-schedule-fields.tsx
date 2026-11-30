@@ -49,7 +49,7 @@ export function GrimoireEventScheduleFields({
         </label>
       </div>
       <p className="muted" style={{ margin: 0 }}>
-        Start on any date. Add time slots on as many dates as your event needs, with any number of tables per slot. All times use Mountain time (America/Edmonton).
+        Start on any date. Add time slots on as many dates as your event needs, with any number of tables per slot. All times use Alberta time (America/Edmonton).
       </p>
       <label className="ggcon-checkbox-row ggcon-template-checkbox-row">
         <input checked={useTemplate} onChange={(event) => setUseTemplate(event.target.checked)}

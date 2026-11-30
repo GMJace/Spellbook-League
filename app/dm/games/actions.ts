@@ -1,6 +1,7 @@
 // @ts-nocheck
 "use server";
 
+import { formatZonedDate } from "@/lib/alberta-time";
 import bcrypt from "bcryptjs";
 import { redirect } from "next/navigation";
 
@@ -33,11 +34,11 @@ function formatNotificationDate(value: string) {
     return value;
   }
 
-  return new Intl.DateTimeFormat("en-CA", {
+  return formatZonedDate(date, {
     year: "numeric",
     month: "short",
     day: "numeric",
-  }).format(date);
+  }, "en-CA");
 }
 
 function formatNotificationDateTime(value: string) {
@@ -47,13 +48,14 @@ function formatNotificationDateTime(value: string) {
     return value;
   }
 
-  return new Intl.DateTimeFormat("en-CA", {
+  return formatZonedDate(date, {
     year: "numeric",
     month: "short",
     day: "numeric",
     hour: "numeric",
     minute: "2-digit",
-  }).format(date);
+    timeZone: "America/Edmonton",
+  }, "en-CA");
 }
 
 const GAME_FIELD_LABELS: Record<string, string> = {

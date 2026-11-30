@@ -1,3 +1,4 @@
+import { formatZonedDate } from "@/lib/alberta-time";
 import Link from "next/link";
 
 import { AdminUserRemovalCard } from "@/components/admin-user-removal-card";
@@ -27,11 +28,11 @@ import { prisma } from "@/lib/prisma";
 import { formatStarRating } from "@/lib/utils";
 
 function formatDate(date: Date) {
-  return new Intl.DateTimeFormat("en-CA", {
+  return formatZonedDate(date, {
     year: "numeric",
     month: "short",
     day: "numeric",
-  }).format(date);
+  }, "en-CA");
 }
 
 function formatDateLabel(value: string) {
@@ -51,13 +52,14 @@ function formatDateTimeLabel(value: string) {
     return value;
   }
 
-  return new Intl.DateTimeFormat("en-CA", {
+  return formatZonedDate(date, {
     year: "numeric",
     month: "short",
     day: "numeric",
     hour: "numeric",
     minute: "2-digit",
-  }).format(date);
+    timeZone: "America/Edmonton",
+  }, "en-CA");
 }
 
 export default async function AdminUsersPage({

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { formatZonedDate } from "@/lib/alberta-time";
 import { SearchIcon } from "@/components/search-icon";
 import type { DndBeyondCharacterImport } from "@/lib/dnd-beyond-character-import";
 
@@ -16,7 +17,7 @@ export function DndBeyondCharacterPanel({ characterId, link, canEditLink, data, 
   const [linkInput, setLinkInput] = useState(link);
   useEffect(() => { setLinkInput(link); }, [link]);
   const [localSyncedAt, setLocalSyncedAt] = useState(syncedAt);
-  useEffect(() => { setLocalSyncedAt(syncedAt ? new Date(syncedAt).toLocaleString() : null); }, [syncedAt]);
+  useEffect(() => { setLocalSyncedAt(syncedAt ? formatZonedDate(new Date(syncedAt), { dateStyle: "medium", timeStyle: "short" }) : null); }, [syncedAt]);
   const imported = useMemo(() => {
     try { return data ? JSON.parse(data) as DndBeyondCharacterImport : null; } catch { return null; }
   }, [data]);

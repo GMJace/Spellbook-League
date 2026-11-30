@@ -1,5 +1,6 @@
 "use client";
 
+import { effectiveTimeZone, formatZonedDate } from "@/lib/alberta-time";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 
@@ -33,11 +34,11 @@ function getTimeZoneDateParts(date: Date, timeZone: string): DateParts {
   const formatter = new Intl.DateTimeFormat("en-US", {
     day: "2-digit",
     hour: "2-digit",
-    hour12: false,
+    hourCycle: "h23",
     minute: "2-digit",
     month: "2-digit",
     second: "2-digit",
-    timeZone,
+    timeZone: effectiveTimeZone(timeZone, date),
     weekday: "long",
     year: "numeric",
   });
@@ -121,20 +122,20 @@ function getEventCalendarDays(eventStartIso: string) {
 }
 
 function formatLocalDate(date: Date, timeZone?: string) {
-  return new Intl.DateTimeFormat("en-US", {
+  return formatZonedDate(date, {
     day: "numeric",
     month: "short",
     timeZone,
     weekday: "short",
-  }).format(date);
+  }, "en-US");
 }
 
 function formatLocalHour(date: Date, timeZone?: string) {
-  return new Intl.DateTimeFormat("en-US", {
+  return formatZonedDate(date, {
     hour: "numeric",
     minute: "2-digit",
     timeZone,
-  }).format(date);
+  }, "en-US");
 }
 
 function formatDuration(durationMinutes?: number) {
@@ -157,7 +158,7 @@ function formatDuration(durationMinutes?: number) {
 }
 
 function formatAccessTime(isoString: string, timeZone?: string) {
-  return new Intl.DateTimeFormat("en-US", {
+  return formatZonedDate(new Date(isoString), {
     day: "numeric",
     hour: "numeric",
     minute: "2-digit",
@@ -165,7 +166,7 @@ function formatAccessTime(isoString: string, timeZone?: string) {
     timeZone,
     timeZoneName: "short",
     weekday: "short",
-  }).format(new Date(isoString));
+  }, "en-US");
 }
 
 function getCartHref(game: GrimoireGame) {
@@ -241,7 +242,7 @@ export function GrimoireEventCalendar({
           <p className="eyebrow">Ticket Sales Calendar</p>
           <h2 style={{ margin: 0 }}>Grimoire Gathering Games</h2>
           <p className="muted ggcon-meta-note" style={{ margin: 0 }}>
-            Friday through Sunday, 8:00 AM to 10:00 PM Mountain time, displayed in
+            Friday through Sunday, 8:00 AM to 10:00 PM Alberta time, displayed in
             your local time zone.
           </p>
         </div>

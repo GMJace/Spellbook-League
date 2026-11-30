@@ -6788,6 +6788,16 @@ body .list-card.homepage-questing-night-card {
 .questing-banner-friday .questing-night-banner-signup { left: 86%; }
 .questing-banner-saturday .questing-night-banner-signup { top: 50%; }
 .questing-night-page-banner { display: block; width: 100%; height: auto; background: var(--comic-paper); }
+.homepage-recent-magic-cards-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+.homepage-recent-magic-card { min-width: 0; align-content: start; overflow-wrap: anywhere; }
+.homepage-recent-magic-card-art { aspect-ratio: 5 / 7; }
+.homepage-recent-magic-card-art img { display: block; width: 100%; height: 100%; object-fit: contain; }
+@media (max-width: 860px) {
+  .homepage-recent-magic-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .homepage-recent-magic-cards-grid { grid-template-columns: minmax(0, 1fr); }
+}
 .questing-night-session-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
 .questing-night-session-card { min-width: 0; align-content: start; overflow-wrap: anywhere; }
 .questing-night-session-card ol { padding-left: 1.5rem; }

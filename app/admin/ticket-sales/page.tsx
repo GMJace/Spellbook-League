@@ -1136,7 +1136,7 @@ export default async function AdminTicketSalesPage({
                 <input min="0" name="creditAmountUsd" step="0.01" type="number" />
               </label>
               <label>
-                Refunded at
+                Refunded at (Alberta time)
                 <input name="refundedAt" type="datetime-local" />
               </label>
             </div>

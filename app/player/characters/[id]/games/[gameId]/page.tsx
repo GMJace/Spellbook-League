@@ -1,3 +1,4 @@
+import { formatZonedDate } from "@/lib/alberta-time";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { deletePlayerGameLog } from "@/app/player/characters/[id]/games/actions";
@@ -10,11 +11,11 @@ import { prisma } from "@/lib/prisma";
 export const dynamic = "force-dynamic";
 
 function formatDate(date: Date) {
-  return new Intl.DateTimeFormat("en-CA", {
+  return formatZonedDate(date, {
     year: "numeric",
     month: "short",
     day: "numeric",
-  }).format(date);
+  }, "en-CA");
 }
 
 function formatOptionalText(value: string | null | undefined) {

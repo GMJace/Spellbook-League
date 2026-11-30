@@ -1,5 +1,6 @@
 "use server";
 
+import { formatZonedDate } from "@/lib/alberta-time";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { Prisma } from "@prisma/client";
@@ -53,11 +54,11 @@ function formatNotificationDate(value: string) {
     return value;
   }
 
-  return new Intl.DateTimeFormat("en-CA", {
+  return formatZonedDate(date, {
     year: "numeric",
     month: "short",
     day: "numeric",
-  }).format(date);
+  }, "en-CA");
 }
 
 async function requireOwnedCharacter(characterId: string) {

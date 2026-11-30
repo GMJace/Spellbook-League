@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { formatGameDateInZone, gameDateToUtc } from "../lib/game-time-zone";
+import { formatGameDateInZone, gameDateToUtc, parseZonedDateTimeInput } from "../lib/game-time-zone";
 
 test("game times use the selected timezone and seasonal offset", () => {
   assert.equal(gameDateToUtc("2026-01-15T19:00", "America/Edmonton"), "2026-01-16T02:00:00.000Z");
@@ -30,4 +30,13 @@ test("Alberta's permanent UTC-6 rule works even with older ICU timezone data", (
   assert.equal(gameDateToUtc("2027-01-06T19:00", "America/Edmonton"), "2027-01-07T01:00:00.000Z");
   assert.equal(gameDateToUtc("2027-07-07T19:00", "Canada/Mountain"), "2027-07-08T01:00:00.000Z");
   assert.equal(formatGameDateInZone("2027-01-07T01:00:00Z", "America/Edmonton"), "2027-01-06T19:00");
+});
+
+test("admin datetime inputs use Alberta time while absolute timestamps keep their instant", () => {
+  assert.equal(parseZonedDateTimeInput("2027-01-08T19:00", "America/Edmonton")?.toISOString(), "2027-01-09T01:00:00.000Z");
+  assert.equal(parseZonedDateTimeInput("2027-01-08T19:00:00-05:00", "America/Edmonton")?.toISOString(), "2027-01-09T00:00:00.000Z");
+  assert.equal(parseZonedDateTimeInput("2027-01-09T01:00:00.123Z", "America/Edmonton")?.toISOString(), "2027-01-09T01:00:00.123Z");
+  assert.equal(parseZonedDateTimeInput("2026-03-08T02:30", "America/Edmonton"), null);
+  assert.equal(parseZonedDateTimeInput("2027-02-30T19:00", "America/Edmonton"), null);
+  assert.equal(parseZonedDateTimeInput("", "America/Edmonton"), null);
 });

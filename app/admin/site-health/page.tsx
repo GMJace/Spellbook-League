@@ -1,3 +1,4 @@
+import { formatZonedDate } from "@/lib/alberta-time";
 import { AdminPageHeader } from "@/components/admin-page-header";
 import { requireAdminUser } from "@/lib/admin";
 import { prisma } from "@/lib/prisma";
@@ -5,13 +6,14 @@ import { parseDetailsJson, parseSiteHealthReport } from "@/lib/site-monitoring";
 import { runSiteHealthCheckAction } from "@/app/admin/site-health/actions";
 
 function formatDateTime(date: Date) {
-  return new Intl.DateTimeFormat("en-CA", {
+  return formatZonedDate(date, {
     year: "numeric",
     month: "short",
     day: "numeric",
     hour: "numeric",
     minute: "2-digit",
-  }).format(date);
+    timeZone: "America/Edmonton",
+  }, "en-CA");
 }
 
 function formatDuration(durationMs: number) {

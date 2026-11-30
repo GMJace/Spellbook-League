@@ -1,3 +1,4 @@
+import { formatZonedDate } from "@/lib/alberta-time";
 import type { Prisma } from "@prisma/client";
 import Link from "next/link";
 
@@ -84,7 +85,7 @@ export default async function AdminCharactersPage({
                         ? `Sync needs attention: ${character.dndBeyondError}`
                         : isDndBeyondLink(character.characterSheetLink)
                           ? character.dndBeyondSyncLink === character.characterSheetLink && character.dndBeyondSyncedAt
-                            ? `Last synced ${character.dndBeyondSyncedAt.toLocaleString("en-US")}`
+                            ? `Last synced ${formatZonedDate(character.dndBeyondSyncedAt, { dateStyle: "medium", timeStyle: "short", timeZone: "America/Edmonton" })}`
                             : "Awaiting first sync"
                           : "No D&D Beyond link"}
                     </p>

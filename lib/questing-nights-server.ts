@@ -1,12 +1,31 @@
 import { randomUUID } from "node:crypto";
 import type { Tier, GameStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { nextQuestingDates, questingNightStart } from "@/lib/questing-nights";
+import { nextQuestingDates, questingNightStart, questingNights } from "@/lib/questing-nights";
 
 export const nightSessionInclude = {
   dm: { select: { id: true, name: true } },
   signups: { orderBy: { id: "asc" as const }, include: { user: { select: { id: true, name: true } } } },
 };
+
+export async function getQuestingNightNotices(now = new Date()) {
+  const sessions = await prisma.questingNightSession.findMany({
+    where: {
+      status: "SCHEDULED",
+      startsAt: { gt: now },
+      AND: [{ questTitle: { not: "Quest to be announced" } }, { questTitle: { not: "" } }],
+      OR: questingNights.map(({ slug }) => ({ night: slug, date: { in: nextQuestingDates(slug, now) } })),
+    },
+    select: { night: true, date: true, startsAt: true, questTitle: true, dm: { select: { name: true } } },
+    orderBy: [{ startsAt: "asc" }, { questTitle: "asc" }],
+  });
+  return sessions.map((session) => ({
+    href: `/questing-nights/${session.night}#${session.date}`,
+    title: session.questTitle,
+    gm: session.dm?.name ?? "DM to be announced",
+    dateTime: session.startsAt.toISOString(),
+  }));
+}
 
 export async function getUpcomingNightSessions(night: string, now = new Date()) {
   const dates = nextQuestingDates(night, now);

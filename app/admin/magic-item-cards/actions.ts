@@ -234,6 +234,7 @@ export async function updateMagicItemCardDefinition(formData: FormData) {
 }
 
 function revalidateCardPages(definitionId: string, characterId?: string) {
+  revalidatePath("/");
   revalidatePath("/admin/magic-item-cards");
   revalidatePath(`/admin/magic-item-cards/${definitionId}`);
 

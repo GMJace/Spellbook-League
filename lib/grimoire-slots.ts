@@ -1,3 +1,4 @@
+import { effectiveTimeZone, formatZonedDate } from "@/lib/alberta-time";
 const GRIMOIRE_EVENT_TIME_ZONE = "America/Edmonton";
 const FOUR_HOURS_IN_MS = 4 * 60 * 60 * 1000;
 
@@ -50,7 +51,7 @@ export type GrimoireTimeSlotKey = (typeof STANDARD_GRIMOIRE_TIME_SLOTS)[number][
 
 function getTimeZoneDateParts(date: Date, timeZone = GRIMOIRE_EVENT_TIME_ZONE) {
   const formatter = new Intl.DateTimeFormat("en-CA", {
-    timeZone,
+    timeZone: effectiveTimeZone(timeZone, date),
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
@@ -148,7 +149,7 @@ function slugifySlotKey(value: string) {
 }
 
 function formatCustomSlotLabel(startAt: Date, durationHours: number) {
-  const label = new Intl.DateTimeFormat("en-US", {
+  const label = formatZonedDate(startAt, {
     weekday: "long",
     month: "short",
     day: "numeric",
@@ -156,7 +157,7 @@ function formatCustomSlotLabel(startAt: Date, durationHours: number) {
     hour: "numeric",
     minute: "2-digit",
     timeZone: GRIMOIRE_EVENT_TIME_ZONE,
-  }).format(startAt);
+  }, "en-US");
 
   return `${label} (${durationHours}h)`;
 }
@@ -297,7 +298,7 @@ export function buildCustomGrimoireEventSlots(formData: FormData) {
     const slotKeyBase = slugifySlotKey(`${dateInput}_${startTimeInput}`);
     const durationMs = Math.round(durationHours * 60 * 60 * 1000);
     if (formatGrimoireEventDateInput(startAt) !== dateInput || formatGrimoireEventTimeInput(startAt) !== startTimeInput) {
-      errors.push(`${rowLabel}: This time does not exist in Mountain time because of daylight saving time. Choose another start time.`);
+      errors.push(`${rowLabel}: This time does not exist in Alberta time because of a clock change. Choose another start time.`);
       continue;
     }
     const eventDate = String(formData.get("date") ?? "").trim();
